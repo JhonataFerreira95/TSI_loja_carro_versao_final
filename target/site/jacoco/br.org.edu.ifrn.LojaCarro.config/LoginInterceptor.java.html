@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LoginInterceptor.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">LojaCarro</a> &gt; <a href="index.source.html" class="el_package">br.org.edu.ifrn.LojaCarro.config</a> &gt; <span class="el_source">LoginInterceptor.java</span></div><h1>LoginInterceptor.java</h1><pre class="source lang-java linenums">package br.org.edu.ifrn.LojaCarro.config;
+
+import br.org.edu.ifrn.LojaCarro.model.Carro;
+import br.org.edu.ifrn.LojaCarro.model.PapelUsuario;
+import br.org.edu.ifrn.LojaCarro.model.Usuario;
+import br.org.edu.ifrn.LojaCarro.repository.CarroRepository;
+import br.org.edu.ifrn.LojaCarro.services.LogService;
+import br.org.edu.ifrn.LojaCarro.services.SessaoService;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+import org.springframework.web.servlet.HandlerInterceptor;
+
+import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+// Bloqueia as rotas do sistema para quem não fez login
+@Component
+<span class="fc" id="L21">public class LoginInterceptor implements HandlerInterceptor {</span>
+
+<span class="fc" id="L23">    private static final Pattern ROTA_IMAGEM_CARRO = Pattern.compile(&quot;^/carro/(\\d+)/imagem$&quot;);</span>
+
+    @Autowired
+    private SessaoService sessaoService;
+
+    @Autowired
+    private CarroRepository carroRepository;
+
+    @Autowired
+    private LogService logService;
+
+    @Override
+    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+<span class="fc" id="L36">        String contextPath = request.getContextPath();</span>
+<span class="fc" id="L37">        String caminho = request.getRequestURI().substring(contextPath.length());</span>
+<span class="fc" id="L38">        Optional&lt;Usuario&gt; usuarioLogado = sessaoService.usuarioLogado();</span>
+<span class="fc bfc" id="L39" title="All 2 branches covered.">        if (usuarioLogado.isEmpty()) {</span>
+<span class="pc bpc" id="L40" title="1 of 4 branches missed.">            if (&quot;/usuario/salvar&quot;.equals(caminho) &amp;&amp; &quot;POST&quot;.equals(request.getMethod())) {</span>
+<span class="fc" id="L41">                return true;</span>
+            }
+<span class="pc bpc" id="L43" title="1 of 4 branches missed.">            if (&quot;GET&quot;.equals(request.getMethod()) &amp;&amp; (&quot;/carro/listarCarros&quot;.equals(caminho)</span>
+<span class="pc bpc" id="L44" title="1 of 2 branches missed.">                    || caminho.matches(&quot;/carro/\\d+&quot;)</span>
+<span class="pc bpc" id="L45" title="1 of 2 branches missed.">                    || caminho.startsWith(&quot;/uploads/&quot;))) {</span>
+<span class="fc" id="L46">                return true;</span>
+            }
+<span class="fc" id="L48">            registrarAcessoNegado(request, response, HttpServletResponse.SC_UNAUTHORIZED,</span>
+<span class="fc" id="L49">                    &quot;É necessário fazer login.&quot;);</span>
+<span class="fc" id="L50">            return false;</span>
+        }
+
+<span class="fc bfc" id="L53" title="All 2 branches covered.">        if (temPermissao(usuarioLogado.get(), caminho, request.getMethod())) {</span>
+<span class="fc" id="L54">            return true;</span>
+        }
+
+<span class="fc" id="L57">        registrarAcessoNegado(request, response, HttpServletResponse.SC_FORBIDDEN,</span>
+<span class="fc" id="L58">                &quot;Você não tem permissão para acessar este recurso.&quot;);</span>
+<span class="fc" id="L59">        return false;</span>
+    }
+
+    private boolean temPermissao(Usuario usuario, String caminho, String metodo) {
+<span class="fc bfc" id="L63" title="All 2 branches covered.">        boolean administrador = usuario.getPapel() == PapelUsuario.ADMIN;</span>
+
+<span class="fc bfc" id="L65" title="All 4 branches covered.">        if (&quot;GET&quot;.equals(metodo) &amp;&amp; (&quot;/carro/listarCarros&quot;.equals(caminho)</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">                || caminho.matches(&quot;/carro/\\d+&quot;)</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">                || caminho.startsWith(&quot;/uploads/&quot;))) {</span>
+<span class="fc" id="L68">            return true;</span>
+        }
+
+<span class="pc bpc" id="L71" title="1 of 4 branches missed.">        if (&quot;/usuario/salvar&quot;.equals(caminho) &amp;&amp; &quot;POST&quot;.equals(metodo)) {</span>
+<span class="fc" id="L72">            return administrador;</span>
+        }
+
+<span class="pc bpc" id="L75" title="1 of 4 branches missed.">        if (&quot;/agendamento/meus&quot;.equals(caminho) &amp;&amp; &quot;GET&quot;.equals(metodo)) {</span>
+<span class="fc" id="L76">            return true;</span>
+        }
+
+<span class="pc bpc" id="L79" title="1 of 4 branches missed.">        if (&quot;/agendamento/disponibilidade&quot;.equals(caminho) &amp;&amp; &quot;GET&quot;.equals(metodo)) {</span>
+<span class="fc" id="L80">            return true;</span>
+        }
+
+<span class="pc bpc" id="L83" title="1 of 4 branches missed.">        if (caminho.matches(&quot;/agendamento/\\d+/cancelar&quot;) &amp;&amp; &quot;PUT&quot;.equals(metodo)) {</span>
+<span class="fc" id="L84">            return true;</span>
+        }
+
+<span class="fc bfc" id="L87" title="All 4 branches covered.">        if (&quot;/agendamento&quot;.equals(caminho) &amp;&amp; &quot;POST&quot;.equals(metodo)) {</span>
+<span class="fc" id="L88">            return true;</span>
+        }
+
+<span class="fc bfc" id="L91" title="All 2 branches covered.">        if (caminho.startsWith(&quot;/agendamento&quot;)) {</span>
+<span class="fc" id="L92">            return administrador;</span>
+        }
+
+<span class="pc bpc" id="L95" title="1 of 4 branches missed.">        if (&quot;/carro/meusCarros&quot;.equals(caminho) &amp;&amp; &quot;GET&quot;.equals(metodo)) {</span>
+<span class="fc" id="L96">            return true;</span>
+        }
+
+<span class="pc bpc" id="L99" title="1 of 4 branches missed.">        if (&quot;/carro/salvar&quot;.equals(caminho) &amp;&amp; &quot;POST&quot;.equals(metodo)) {</span>
+<span class="fc" id="L100">            return true;</span>
+        }
+
+<span class="fc" id="L103">        Matcher rotaImagem = ROTA_IMAGEM_CARRO.matcher(caminho);</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">        if (rotaImagem.matches()) {</span>
+<span class="fc bfc" id="L105" title="All 2 branches covered.">            if (administrador) {</span>
+<span class="fc" id="L106">                return true;</span>
+            }
+<span class="pc bpc" id="L108" title="1 of 4 branches missed.">            if (!&quot;PUT&quot;.equals(metodo) &amp;&amp; !&quot;DELETE&quot;.equals(metodo)) {</span>
+<span class="nc" id="L109">                return false;</span>
+            }
+<span class="fc" id="L111">            return buscarCarro(rotaImagem.group(1)).map(carro -&gt; pertenceAoUsuario(carro, usuario)).orElse(false);</span>
+        }
+
+<span class="pc bpc" id="L114" title="1 of 2 branches missed.">        if (caminho.startsWith(&quot;/uploads/&quot;)) {</span>
+<span class="nc bnc" id="L115" title="All 2 branches missed.">            return administrador || carroRepository.findFirstByImagem(caminho)</span>
+<span class="nc bnc" id="L116" title="All 2 branches missed.">                    .map(carro -&gt; pertenceAoUsuario(carro, usuario)).orElse(false);</span>
+        }
+
+<span class="pc bpc" id="L119" title="1 of 4 branches missed.">        if (caminho.equals(&quot;/carro&quot;) || caminho.startsWith(&quot;/carro/&quot;)</span>
+<span class="pc bpc" id="L120" title="1 of 4 branches missed.">                || caminho.startsWith(&quot;/log/&quot;) || caminho.equals(&quot;/log&quot;)</span>
+<span class="fc bfc" id="L121" title="All 2 branches covered.">                || caminho.equals(&quot;/usuario/listarUsuarios&quot;)) {</span>
+<span class="fc" id="L122">            return administrador;</span>
+        }
+
+<span class="pc bpc" id="L125" title="1 of 2 branches missed.">        if (caminho.matches(&quot;/usuario/\\d+&quot;)) {</span>
+<span class="fc bfc" id="L126" title="All 2 branches covered.">            if (administrador) {</span>
+<span class="fc" id="L127">                return true;</span>
+            }
+<span class="fc bfc" id="L129" title="All 2 branches covered.">            return caminho.equals(&quot;/usuario/&quot; + usuario.getId())</span>
+<span class="pc bpc" id="L130" title="1 of 4 branches missed.">                    &amp;&amp; (&quot;GET&quot;.equals(metodo) || &quot;PUT&quot;.equals(metodo));</span>
+        }
+
+<span class="nc" id="L133">        return false;</span>
+    }
+
+    private Optional&lt;Carro&gt; buscarCarro(String id) {
+        try {
+<span class="fc" id="L138">            return carroRepository.findById(Long.valueOf(id));</span>
+<span class="nc" id="L139">        } catch (NumberFormatException ex) {</span>
+<span class="nc" id="L140">            return Optional.empty();</span>
+        }
+    }
+
+    private boolean pertenceAoUsuario(Carro carro, Usuario usuario) {
+<span class="pc bpc" id="L145" title="1 of 2 branches missed.">        return carro.getCadastradoPor() != null</span>
+<span class="fc bfc" id="L146" title="All 2 branches covered.">                &amp;&amp; carro.getCadastradoPor().getId().equals(usuario.getId());</span>
+    }
+
+    private void registrarAcessoNegado(HttpServletRequest request, HttpServletResponse response,
+                                       int status, String mensagem) throws Exception {
+<span class="fc" id="L151">        logService.registrar(&quot;ACESSO_NEGADO&quot;, &quot;Sistema&quot;,</span>
+<span class="fc" id="L152">                &quot;Tentativa de acesso sem permissão: &quot; + request.getMethod() + &quot; &quot; + request.getRequestURI());</span>
+<span class="fc" id="L153">        response.setStatus(status);</span>
+<span class="fc" id="L154">        response.setContentType(&quot;application/json;charset=UTF-8&quot;);</span>
+<span class="fc" id="L155">        response.getWriter().write(&quot;{\&quot;erro\&quot;:\&quot;&quot; + mensagem + &quot;\&quot;}&quot;);</span>
+<span class="fc" id="L156">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

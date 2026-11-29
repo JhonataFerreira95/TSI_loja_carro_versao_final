@@ -328,17 +328,39 @@ Na raiz do projeto:
 .\mvnw.cmd test
 ```
 
-Os testes usam H2 em memória. Relatórios detalhados são gerados em `target/surefire-reports`.
+São executados 9 testes unitários de `AgendamentoService`, usando JUnit 5 e Mockito, para criação,
+autenticação, validação de horário e disponibilidade, conflitos e cancelamento autorizado. Há
+32 testes de integração de controllers usando Spring Boot Test, MockMvc e H2 em memória, que
+cobrem cadastro e atualização de veículos, login e permissões, autenticação de rotas,
+disponibilidade, conflito e cancelamento de agendamentos.
+
+Na validação atual, os 41 testes backend passaram sem falhas. O relatório JaCoCo registrou
+79% de cobertura de instruções e 66% de cobertura de ramificações.
+
+Para gerar também o relatório JaCoCo:
+
+```powershell
+.\mvnw.cmd verify
+```
+
+Resultados JUnit: `target/surefire-reports`. Relatório de cobertura HTML: `target/site/jacoco/index.html`.
 
 ### Testes frontend
 
 ```powershell
 cd frontend
 npm install
-npm test -- --watch=false --browsers=ChromeHeadless
+npm test -- --watch=false --browsers=ChromeHeadless --code-coverage
 ```
 
-O teste frontend requer Google Chrome ou Chromium. Caso o executável não esteja no caminho padrão do Windows, configure a variável `CHROME_BIN` antes do comando.
+Os 6 testes Angular cobrem consulta de veículos, atualização do estado de autenticação, validação
+e envio do login, renderização e filtro da listagem, e criação de agendamento no horário
+selecionado. Na validação atual, todos passaram; o relatório registrou 61,53% de instruções,
+27,27% de ramificações, 47,91% de funções e 63,36% de linhas. O relatório HTML é gerado em
+`frontend/coverage/`.
+
+Os testes frontend requerem Google Chrome ou Chromium. Caso o executável não esteja no caminho
+padrão do Windows, configure a variável `CHROME_BIN` antes do comando.
 
 ## Endereço da aplicação publicada
 

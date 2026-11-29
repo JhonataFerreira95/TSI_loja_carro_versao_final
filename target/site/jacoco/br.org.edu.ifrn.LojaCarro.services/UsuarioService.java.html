@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UsuarioService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">LojaCarro</a> &gt; <a href="index.source.html" class="el_package">br.org.edu.ifrn.LojaCarro.services</a> &gt; <span class="el_source">UsuarioService.java</span></div><h1>UsuarioService.java</h1><pre class="source lang-java linenums">package br.org.edu.ifrn.LojaCarro.services;
+
+import br.org.edu.ifrn.LojaCarro.UsuarioException;
+import br.org.edu.ifrn.LojaCarro.model.PapelUsuario;
+import br.org.edu.ifrn.LojaCarro.model.Usuario;
+import br.org.edu.ifrn.LojaCarro.repository.CarroRepository;
+import br.org.edu.ifrn.LojaCarro.repository.UsuarioRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.time.LocalDateTime;
+import java.util.HexFormat;
+import java.util.List;
+import java.util.Optional;
+
+@Service
+<span class="fc" id="L20">public class UsuarioService {</span>
+
+    private static final String ENTIDADE = &quot;Usuario&quot;;
+
+    @Autowired
+    private UsuarioRepository usuarioRepository;
+
+    @Autowired
+    private LogService logService;
+
+    @Autowired
+    private SessaoService sessaoService;
+
+    @Autowired
+    private CarroRepository carroRepository;
+
+    public Usuario login(String email, String senha) {
+<span class="fc" id="L37">        Usuario usuario = usuarioRepository.findByEmail(email)</span>
+<span class="pc bpc" id="L38" title="1 of 4 branches missed.">                .filter(u -&gt; senha != null &amp;&amp; u.getSenha().equals(criptografarSenha(senha)))</span>
+<span class="fc" id="L39">                .orElseThrow(() -&gt; new UsuarioException(&quot;E-mail ou senha inválidos.&quot;));</span>
+<span class="fc" id="L40">        sessaoService.entrar(usuario);</span>
+<span class="fc" id="L41">        logService.registrar(&quot;LOGIN&quot;, ENTIDADE, &quot;Login realizado: &quot; + usuario.getEmail());</span>
+<span class="fc" id="L42">        return usuario;</span>
+    }
+
+    public void logout() {
+<span class="fc" id="L46">        sessaoService.usuarioLogado().ifPresent(u -&gt;</span>
+<span class="fc" id="L47">                logService.registrar(&quot;LOGOUT&quot;, ENTIDADE, &quot;Logout realizado: &quot; + u.getEmail()));</span>
+<span class="fc" id="L48">        sessaoService.sair();</span>
+<span class="fc" id="L49">    }</span>
+
+    public Optional&lt;Usuario&gt; usuarioLogado() {
+<span class="fc" id="L52">        return sessaoService.usuarioLogado();</span>
+    }
+
+    public Usuario save(Usuario u) {
+<span class="fc" id="L56">        validarNome(u.getNome());</span>
+<span class="fc" id="L57">        validarEmail(u.getEmail(), null);</span>
+<span class="fc" id="L58">        validarSenha(u.getSenha());</span>
+<span class="fc" id="L59">        u.setId(null);</span>
+<span class="fc" id="L60">        u.setSenha(criptografarSenha(u.getSenha()));</span>
+<span class="fc" id="L61">        u.setDataCadastro(LocalDateTime.now());</span>
+<span class="fc" id="L62">        boolean criadoPorAdministrador = sessaoService.usuarioLogado()</span>
+<span class="pc bpc" id="L63" title="1 of 2 branches missed.">                .map(usuario -&gt; usuario.getPapel() == PapelUsuario.ADMIN)</span>
+<span class="fc" id="L64">                .orElse(false);</span>
+<span class="pc bpc" id="L65" title="1 of 4 branches missed.">        if (!criadoPorAdministrador || u.getPapel() == null) {</span>
+<span class="fc" id="L66">            u.setPapel(PapelUsuario.USER);</span>
+        }
+<span class="fc" id="L68">        Usuario salvo = usuarioRepository.save(u);</span>
+<span class="fc" id="L69">        logService.registrar(&quot;CRIAR&quot;, ENTIDADE, &quot;Usuário criado: ID &quot; + salvo.getId() + &quot;, e-mail &quot; + salvo.getEmail());</span>
+<span class="fc" id="L70">        return salvo;</span>
+    }
+
+    public Usuario update(Usuario u) {
+<span class="pc bpc" id="L74" title="1 of 2 branches missed.">        if (u.getId() == null) {</span>
+<span class="nc" id="L75">            throw new UsuarioException(&quot;O ID do usuário para atualização não pode ser nulo.&quot;);</span>
+        }
+<span class="fc" id="L77">        Usuario existente = usuarioRepository.findById(u.getId())</span>
+<span class="pc" id="L78">                .orElseThrow(() -&gt; new UsuarioException(&quot;Usuário com ID &quot; + u.getId() + &quot; não encontrado para atualização.&quot;));</span>
+<span class="fc" id="L79">        validarNome(u.getNome());</span>
+<span class="fc" id="L80">        validarEmail(u.getEmail(), u.getId());</span>
+
+<span class="fc" id="L82">        existente.setNome(u.getNome());</span>
+<span class="fc" id="L83">        existente.setEmail(u.getEmail());</span>
+        // Senha em branco na atualização mantém a senha atual
+<span class="pc bpc" id="L85" title="1 of 4 branches missed.">        if (u.getSenha() != null &amp;&amp; !u.getSenha().isBlank()) {</span>
+<span class="nc" id="L86">            validarSenha(u.getSenha());</span>
+<span class="nc" id="L87">            existente.setSenha(criptografarSenha(u.getSenha()));</span>
+        }
+<span class="fc" id="L89">        boolean atualizadoPorAdministrador = sessaoService.usuarioLogado()</span>
+<span class="fc bfc" id="L90" title="All 2 branches covered.">                .map(usuario -&gt; usuario.getPapel() == PapelUsuario.ADMIN)</span>
+<span class="fc" id="L91">                .orElse(false);</span>
+<span class="pc bpc" id="L92" title="1 of 4 branches missed.">        if (atualizadoPorAdministrador &amp;&amp; u.getPapel() != null) {</span>
+<span class="fc" id="L93">            existente.setPapel(u.getPapel());</span>
+        }
+<span class="fc" id="L95">        Usuario atualizado = usuarioRepository.save(existente);</span>
+<span class="fc" id="L96">        logService.registrar(&quot;ATUALIZAR&quot;, ENTIDADE, &quot;Usuário atualizado: ID &quot; + atualizado.getId() + &quot;, e-mail &quot; + atualizado.getEmail());</span>
+<span class="fc" id="L97">        return atualizado;</span>
+    }
+
+    public void deleteById(Long id) {
+<span class="fc" id="L101">        validarId(id);</span>
+<span class="fc" id="L102">        Usuario usuario = usuarioRepository.findById(id)</span>
+<span class="pc" id="L103">                .orElseThrow(() -&gt; new UsuarioException(&quot;Usuário com ID &quot; + id + &quot; não encontrado para exclusão.&quot;));</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">        if (sessaoService.usuarioLogado().map(logado -&gt; logado.getId().equals(id)).orElse(false)) {</span>
+<span class="fc" id="L105">            throw new UsuarioException(&quot;Não é possível excluir o usuário que está logado.&quot;);</span>
+        }
+<span class="fc bfc" id="L107" title="All 2 branches covered.">        if (carroRepository.existsByCadastradoPor(usuario)) {</span>
+<span class="fc" id="L108">            throw new UsuarioException(&quot;O usuário &quot; + usuario.getEmail() + &quot; possui carros cadastrados e não pode ser excluído.&quot;);</span>
+        }
+<span class="fc" id="L110">        usuarioRepository.delete(usuario);</span>
+<span class="fc" id="L111">        logService.registrar(&quot;EXCLUIR&quot;, ENTIDADE, &quot;Usuário excluído: ID &quot; + id + &quot;, e-mail &quot; + usuario.getEmail());</span>
+<span class="fc" id="L112">    }</span>
+
+    public Optional&lt;Usuario&gt; findById(Long id) {
+<span class="fc" id="L115">        validarId(id);</span>
+<span class="fc" id="L116">        logService.registrar(&quot;CONSULTAR&quot;, ENTIDADE, &quot;Consulta do usuário ID &quot; + id);</span>
+<span class="fc" id="L117">        return usuarioRepository.findById(id);</span>
+    }
+
+    public List&lt;Usuario&gt; findAll() {
+<span class="fc" id="L121">        logService.registrar(&quot;CONSULTAR&quot;, ENTIDADE, &quot;Listagem de todos os usuários&quot;);</span>
+<span class="fc" id="L122">        return usuarioRepository.findAll();</span>
+    }
+
+    private void validarId(Long id) {
+<span class="pc bpc" id="L126" title="2 of 4 branches missed.">        if (id == null || id &lt;= 0) {</span>
+<span class="nc" id="L127">            throw new UsuarioException(&quot;O ID do usuário deve ser positivo. ID fornecido: &quot; + id);</span>
+        }
+<span class="fc" id="L129">    }</span>
+
+    private void validarNome(String nome) {
+<span class="pc bpc" id="L132" title="2 of 4 branches missed.">        if (nome == null || nome.trim().isEmpty()) {</span>
+<span class="nc" id="L133">            throw new UsuarioException(&quot;O nome do usuário não pode estar vazio.&quot;);</span>
+        }
+<span class="fc" id="L135">    }</span>
+
+    // idAtual permite que o próprio usuário mantenha o seu e-mail ao ser atualizado
+    private void validarEmail(String email, Long idAtual) {
+<span class="pc bpc" id="L139" title="2 of 4 branches missed.">        if (email == null || !email.contains(&quot;@&quot;)) {</span>
+<span class="nc" id="L140">            throw new UsuarioException(&quot;E-mail inválido: &quot; + email);</span>
+        }
+<span class="fc" id="L142">        usuarioRepository.findByEmail(email).ifPresent(outro -&gt; {</span>
+<span class="fc bfc" id="L143" title="All 2 branches covered.">            if (!outro.getId().equals(idAtual)) {</span>
+<span class="fc" id="L144">                throw new UsuarioException(&quot;Já existe um usuário com o e-mail &quot; + email);</span>
+            }
+<span class="fc" id="L146">        });</span>
+<span class="fc" id="L147">    }</span>
+
+    private void validarSenha(String senha) {
+<span class="pc bpc" id="L150" title="1 of 4 branches missed.">        if (senha == null || senha.length() &lt; 6) {</span>
+<span class="fc" id="L151">            throw new UsuarioException(&quot;A senha deve ter pelo menos 6 caracteres.&quot;);</span>
+        }
+<span class="fc" id="L153">    }</span>
+
+    private String criptografarSenha(String senha) {
+        try {
+<span class="fc" id="L157">            MessageDigest digest = MessageDigest.getInstance(&quot;SHA-256&quot;);</span>
+<span class="fc" id="L158">            return HexFormat.of().formatHex(digest.digest(senha.getBytes(StandardCharsets.UTF_8)));</span>
+<span class="nc" id="L159">        } catch (NoSuchAlgorithmException e) {</span>
+<span class="nc" id="L160">            throw new IllegalStateException(e);</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

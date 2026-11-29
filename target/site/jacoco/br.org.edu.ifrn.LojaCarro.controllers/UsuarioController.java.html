@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UsuarioController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">LojaCarro</a> &gt; <a href="index.source.html" class="el_package">br.org.edu.ifrn.LojaCarro.controllers</a> &gt; <span class="el_source">UsuarioController.java</span></div><h1>UsuarioController.java</h1><pre class="source lang-java linenums">package br.org.edu.ifrn.LojaCarro.controllers;
+
+import br.org.edu.ifrn.LojaCarro.model.Usuario;
+import br.org.edu.ifrn.LojaCarro.services.UsuarioService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Optional;
+
+@RestController
+@RequestMapping(&quot;/usuario&quot;)
+<span class="fc" id="L15">public class UsuarioController {</span>
+
+    @Autowired
+    private UsuarioService usuarioService;
+
+    // Salvar usuário (criar conta, não exige login)
+    @PostMapping(&quot;salvar&quot;)
+    public ResponseEntity&lt;Usuario&gt; salvarUsuario(@RequestBody Usuario u) {
+<span class="fc" id="L23">        Usuario savedUsuario = usuarioService.save(u);</span>
+<span class="fc" id="L24">        return ResponseEntity.ok(savedUsuario);</span>
+    }
+
+    // Atualizar usuário (por ID)
+    @PutMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;Usuario&gt; atualizarUsuario(@PathVariable Long id, @RequestBody Usuario u) {
+<span class="fc" id="L30">        u.setId(id);  // Define o ID no objeto</span>
+<span class="fc" id="L31">        Usuario updatedUsuario = usuarioService.update(u);</span>
+<span class="fc" id="L32">        return ResponseEntity.ok(updatedUsuario);</span>
+    }
+
+    // Deletar usuário (por ID)
+    @DeleteMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;Void&gt; deletarUsuario(@PathVariable Long id) {
+<span class="fc" id="L38">        usuarioService.deleteById(id);</span>
+<span class="fc" id="L39">        return ResponseEntity.noContent().build();</span>
+    }
+
+    // Pesquisar usuário por ID
+    @GetMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;Usuario&gt; pesquisarUsuarioPorId(@PathVariable Long id) {
+<span class="fc" id="L45">        Optional&lt;Usuario&gt; usuario = usuarioService.findById(id);</span>
+<span class="fc" id="L46">        return usuario.map(ResponseEntity::ok).orElse(ResponseEntity.notFound().build());</span>
+    }
+
+    // Pesquisar todos os usuários
+    @GetMapping(&quot;/listarUsuarios&quot;)
+    public ResponseEntity&lt;List&lt;Usuario&gt;&gt; pesquisarTodosUsuarios() {
+<span class="fc" id="L52">        List&lt;Usuario&gt; usuarios = usuarioService.findAll();</span>
+<span class="fc" id="L53">        return ResponseEntity.ok(usuarios);</span>
+    }
+
+    // Login com e-mail e senha
+    @PostMapping(&quot;/login&quot;)
+    public ResponseEntity&lt;Usuario&gt; login(@RequestBody Usuario u) {
+<span class="fc" id="L59">        return ResponseEntity.ok(usuarioService.login(u.getEmail(), u.getSenha()));</span>
+    }
+
+    @PostMapping(&quot;/logout&quot;)
+    public ResponseEntity&lt;Void&gt; logout() {
+<span class="fc" id="L64">        usuarioService.logout();</span>
+<span class="fc" id="L65">        return ResponseEntity.noContent().build();</span>
+    }
+
+    // Retorna o usuário logado, ou 401 se ninguém fez login
+    @GetMapping(&quot;/logado&quot;)
+    public ResponseEntity&lt;Usuario&gt; usuarioLogado() {
+<span class="fc" id="L71">        return usuarioService.usuarioLogado()</span>
+<span class="fc" id="L72">                .map(ResponseEntity::ok)</span>
+<span class="fc" id="L73">                .orElse(ResponseEntity.status(HttpStatus.UNAUTHORIZED).build());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
