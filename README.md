@@ -322,45 +322,77 @@ Principais endpoints:
 
 ### Testes backend
 
-Na raiz do projeto:
+Os testes backend usam JUnit 5, Spring Boot Test, MockMvc e H2 em memória; não precisam de um
+servidor MySQL em execução. Na raiz do projeto, execute:
 
 ```powershell
 .\mvnw.cmd test
 ```
 
-São executados 9 testes unitários de `AgendamentoService`, usando JUnit 5 e Mockito, para criação,
-autenticação, validação de horário e disponibilidade, conflitos e cancelamento autorizado. Há
-32 testes de integração de controllers usando Spring Boot Test, MockMvc e H2 em memória, que
-cobrem cadastro e atualização de veículos, login e permissões, autenticação de rotas,
-disponibilidade, conflito e cancelamento de agendamentos.
-
-Na validação atual, os 41 testes backend passaram sem falhas. O relatório JaCoCo registrou
-79% de cobertura de instruções e 66% de cobertura de ramificações.
-
-Para gerar também o relatório JaCoCo:
+O resultado dos testes e eventuais falhas ficam em `target/surefire-reports`. Para executar também
+a fase de verificação e gerar o relatório HTML do JaCoCo:
 
 ```powershell
 .\mvnw.cmd verify
 ```
 
-Resultados JUnit: `target/surefire-reports`. Relatório de cobertura HTML: `target/site/jacoco/index.html`.
+Relatório de cobertura: `target/site/jacoco/index.html`.
 
 ### Testes frontend
 
+No PowerShell, a partir da pasta `frontend`, instale as dependências (na primeira execução ou após
+alteração do `package-lock.json`) e execute os testes em Chrome sem abrir uma janela:
+
 ```powershell
-cd frontend
-npm install
+npm ci
 npm test -- --watch=false --browsers=ChromeHeadless --code-coverage
 ```
 
-Os 6 testes Angular cobrem consulta de veículos, atualização do estado de autenticação, validação
-e envio do login, renderização e filtro da listagem, e criação de agendamento no horário
-selecionado. Na validação atual, todos passaram; o relatório registrou 61,53% de instruções,
-27,27% de ramificações, 47,91% de funções e 63,36% de linhas. O relatório HTML é gerado em
-`frontend/coverage/`.
+O comando exige Google Chrome ou Chromium instalado. Se o navegador não estiver no caminho padrão,
+configure `CHROME_BIN` com o caminho completo do executável antes de executar os testes. O relatório
+HTML de cobertura é gerado em `frontend/coverage/`.
 
-Os testes frontend requerem Google Chrome ou Chromium. Caso o executável não esteja no caminho
-padrão do Windows, configure a variável `CHROME_BIN` antes do comando.
+Exemplo no PowerShell (ajuste o caminho se o Chrome estiver instalado em outro local):
+
+```powershell
+$env:CHROME_BIN = "C:\Program Files\Google\Chrome\Application\chrome.exe"
+npm test -- --watch=false --browsers=ChromeHeadless --code-coverage
+```
+
+### Testes de navegador com Selenium
+
+Os testes Selenium ficam no projeto Maven isolado `selenium-tests/`; assim, não são executados junto
+com `.\mvnw.cmd test`. Eles cobrem login com sucesso, navegação até a lista de veículos e rejeição de
+credenciais inválidas.
+
+1. Inicie a aplicação na raiz do projeto:
+
+```powershell
+docker compose up --build
+```
+
+2. Crie pela tela de cadastro uma conta descartável para os testes. Não use credenciais de produção.
+3. Em outro PowerShell, defina as credenciais dessa conta e execute a suíte:
+
+```powershell
+cd selenium-tests
+$env:SELENIUM_TEST_EMAIL = "selenium.teste@example.com"
+$env:SELENIUM_TEST_PASSWORD = "senha-descartavel"
+mvn test
+```
+
+Por padrão, a suíte abre o Microsoft Edge instalado no computador e testa `http://localhost:8080`.
+O Selenium Manager resolve o driver do navegador automaticamente; a primeira execução pode precisar
+de acesso à internet. Para usar Chrome ou executar sem janela:
+
+```powershell
+mvn test '-Dselenium.browser=chrome' '-Dselenium.headless=true'
+```
+
+Para testar outra URL, use `mvn test '-Dapp.baseUrl=http://localhost:4200'`. O backend precisa
+continuar acessível em `http://localhost:8080` para a API. Os relatórios ficam em
+`selenium-tests/target/`.
+Para encerrar o ambiente Docker, execute `docker compose down` na raiz do projeto.
 
 ## Endereço da aplicação publicada
 

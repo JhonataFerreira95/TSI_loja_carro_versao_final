@@ -1,59 +1,44 @@
 # Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.3.14.
+Frontend da aplicação Loja de Carro, desenvolvido com Angular 20. Para instruções de execução do
+backend, banco de dados e ambiente completo, consulte o [README principal](../README.md).
 
-## Development server
+## Pré-requisitos
 
-To start a local development server, run:
+- Node.js 20 ou superior e npm
+- Google Chrome ou Chromium para executar os testes
 
-```bash
-ng serve
+## Instalar dependências
+
+No PowerShell, nesta pasta:
+
+```powershell
+npm ci
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Executar a aplicação
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
+```powershell
+npm start
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+A aplicação fica disponível em `http://localhost:4200`. O servidor de desenvolvimento encaminha as
+requisições da API para `http://localhost:8080`; inicie o backend antes de testar funcionalidades que
+dependem da API.
 
-```bash
-ng generate --help
+## Executar testes unitários
+
+Para executar os testes Angular em Chrome sem abrir uma janela e gerar cobertura:
+
+```powershell
+npm test -- --watch=false --browsers=ChromeHeadless --code-coverage
 ```
 
-## Building
+Se o Chrome/Chromium não estiver no caminho padrão, configure `CHROME_BIN` com o caminho completo
+para o executável antes do comando. Os resultados de cobertura ficam em `coverage/`.
 
-To build the project run:
+## Testes end-to-end
 
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Os testes de navegador usam Selenium WebDriver em um projeto Maven separado, pois precisam da
+aplicação e do backend em execução. Consulte as instruções de configuração e execução da suíte no
+[README principal](../README.md#testes-de-navegador-com-selenium).
