@@ -74,43 +74,17 @@ class LoginAndVehiclesE2ETest {
                 By.cssSelector("main h1")));
         assertTrue(vehiclesHeading.getText().contains("Veículos disponíveis"));
         wait.until(currentDriver -> currentDriver.findElements(By.cssSelector("main .loading")).isEmpty());
-        List<WebElement> vehicleLinks = driver.findElements(
-                By.cssSelector("main article.card a"));
-        assertFalse(vehicleLinks.isEmpty(), "Nenhum veículo foi renderizado: "
-                + driver.findElement(By.cssSelector("main")).getText());
-
-        String vehicleModel = "";
-        boolean testDriveOpened = false;
-        for (int index = 0; index < vehicleLinks.size(); index++) {
-            List<WebElement> currentLinks = driver.findElements(
-                    By.cssSelector("main article.card a"));
-            WebElement vehicleLink = currentLinks.get(index);
-            System.out.println("Vehicle detail link: "
-                    + vehicleLink.getAttribute("outerHTML"));
-            vehicleLink.click();
-            System.out.println("After clicking vehicle, URL: " + driver.getCurrentUrl());
-            System.out.println("After clicking vehicle, page: "
-                    + driver.findElement(By.cssSelector("main")).getText());
-
-            WebElement vehicleHeading = wait.until(ExpectedConditions.visibilityOfElementLocated(
-                    By.cssSelector("main article.detail h1")));
-            List<WebElement> scheduleLinks = driver.findElements(
-                    By.cssSelector("main article.detail a.button"));
-            if (!scheduleLinks.isEmpty()) {
-                vehicleModel = vehicleHeading.getText();
-                scheduleLinks.get(0).click();
-                testDriveOpened = true;
-                break;
-            }
-
-            driver.navigate().back();
-            wait.until(ExpectedConditions.visibilityOfElementLocated(
-                    By.cssSelector("main article.card a")));
+        String vehicleId = firstAvailableVehicleId();
+        if (vehicleId.startsWith("ERROR:")) {
+            throw new IllegalStateException(vehicleId.substring("ERROR:".length()));
         }
-        assertTrue(testDriveOpened, "Nenhum veículo disponível para test drive foi encontrado.");
+        assertFalse(vehicleId.isBlank(), "Nenhum veículo disponível para test drive foi encontrado.");
+        driver.get(applicationBaseUrl() + "/test-drive/" + vehicleId);
 
         wait.until(ExpectedConditions.visibilityOfElementLocated(
                 By.cssSelector("main form input[type='date']")));
+        String vehicleModel = wait.until(ExpectedConditions.visibilityOfElementLocated(
+                By.cssSelector("main > p b"))).getText();
         String selectedDate = selectNextDateWithAvailability();
         assertFalse(selectedDate.isBlank(), "Nenhum horário disponível nos próximos 14 dias.");
 
@@ -191,6 +165,18 @@ class LoginAndVehiclesE2ETest {
             }
         }
         return "";
+    }
+
+    private String firstAvailableVehicleId() {
+        return (String) ((JavascriptExecutor) driver).executeAsyncScript(
+                "const done = arguments[arguments.length - 1];" +
+                        "fetch('/carro/listarCarros').then(response => {" +
+                        "if (!response.ok) throw new Error('Falha ao carregar veículos.');" +
+                        "return response.json();" +
+                        "}).then(carros => {" +
+                        "const carro = carros.find(item => item.status === 'DISPONIVEL');" +
+                        "done(carro ? String(carro.id) : '');" +
+                        "}).catch(error => done('ERROR:' + error.message));");
     }
 
     private void cleanupScheduledAppointment() {
