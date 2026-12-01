@@ -1,16 +1,4 @@
 -------------------------------------------------------------------------------
 Test set: br.org.edu.ifrn.lojacarro.selenium.LoginAndVehiclesE2ETest
 -------------------------------------------------------------------------------
-Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 15.22 s <<< FAILURE! -- in br.org.edu.ifrn.lojacarro.selenium.LoginAndVehiclesE2ETest
-br.org.edu.ifrn.lojacarro.selenium.LoginAndVehiclesE2ETest.blocksSecondActiveAppointmentForSameVehicle -- Time elapsed: 15.20 s <<< FAILURE!
-org.opentest4j.AssertionFailedError: Nenhum veículo disponível sem agendamento ativo foi encontrado para testar o bloqueio. ==> expected: <false> but was: <true>
-	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
-	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
-	at org.junit.jupiter.api.AssertFalse.failNotFalse(AssertFalse.java:63)
-	at org.junit.jupiter.api.AssertFalse.assertFalse(AssertFalse.java:36)
-	at org.junit.jupiter.api.Assertions.assertFalse(Assertions.java:239)
-	at br.org.edu.ifrn.lojacarro.selenium.LoginAndVehiclesE2ETest.blocksSecondActiveAppointmentForSameVehicle(LoginAndVehiclesE2ETest.java:141)
-	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
-
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 108.5 s -- in br.org.edu.ifrn.lojacarro.selenium.LoginAndVehiclesE2ETest

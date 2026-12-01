@@ -273,18 +273,6 @@ class LoginAndVehiclesE2ETest {
         return "";
     }
 
-    private String firstAvailableVehicleId() {
-        return (String) ((JavascriptExecutor) driver).executeAsyncScript(
-                "const done = arguments[arguments.length - 1];" +
-                        "fetch('/carro/listarCarros').then(response => {" +
-                        "if (!response.ok) throw new Error('Falha ao carregar veículos.');" +
-                        "return response.json();" +
-                        "}).then(carros => {" +
-                        "const carro = carros.find(item => item.status === 'DISPONIVEL');" +
-                        "done(carro ? String(carro.id) : '');" +
-                        "}).catch(error => done('ERROR:' + error.message));");
-    }
-
     private String firstAvailableVehicleIdWithoutActiveAppointment() {
         return (String) ((JavascriptExecutor) driver).executeAsyncScript(
                 "const done = arguments[arguments.length - 1];" +
