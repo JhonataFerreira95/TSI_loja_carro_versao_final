@@ -64,6 +64,7 @@ class LoginAndVehiclesE2ETest {
                 By.cssSelector("main h1")));
         assertTrue(heading.getText().contains("Veículos disponíveis"));
         assertTrue(driver.getCurrentUrl().endsWith("/veiculos"));
+        pauseForVisualInspection();
     }
 
     @Test
@@ -74,6 +75,7 @@ class LoginAndVehiclesE2ETest {
                 By.cssSelector("main h1")));
         assertTrue(vehiclesHeading.getText().contains("Veículos disponíveis"));
         wait.until(currentDriver -> currentDriver.findElements(By.cssSelector("main .loading")).isEmpty());
+        pauseForVisualInspection();
         String vehicleId = firstAvailableVehicleId();
         if (vehicleId.startsWith("ERROR:")) {
             throw new IllegalStateException(vehicleId.substring("ERROR:".length()));
@@ -87,26 +89,31 @@ class LoginAndVehiclesE2ETest {
                 By.cssSelector("main p b"))).getText();
         String selectedDate = selectNextDateWithAvailability();
         assertFalse(selectedDate.isBlank(), "Nenhum horário disponível nos próximos 14 dias.");
+        pauseForVisualInspection();
 
         WebElement slot = wait.until(ExpectedConditions.elementToBeClickable(
                 By.cssSelector("fieldset.slot-picker button.slot")));
         slot.click();
         wait.until(ExpectedConditions.attributeToBe(
                 By.cssSelector("fieldset.slot-picker button.slot"), "aria-pressed", "true"));
+        pauseForVisualInspection();
 
         scheduledObservation = "selenium-e2e-" + UUID.randomUUID();
         driver.findElement(By.cssSelector("textarea")).sendKeys(scheduledObservation);
+        pauseForVisualInspection();
         driver.findElement(By.cssSelector("main form button[type='submit']")).click();
 
         WebElement successMessage = wait.until(ExpectedConditions.visibilityOfElementLocated(
                 By.cssSelector("main .message.success")));
         assertTrue(successMessage.getText().contains("Test drive agendado com sucesso."));
+        pauseForVisualInspection();
 
         driver.findElement(By.cssSelector("nav a[href='/meus-agendamentos']")).click();
         By scheduledRow = scheduledAppointmentRow();
         WebElement row = wait.until(ExpectedConditions.visibilityOfElementLocated(scheduledRow));
         assertTrue(row.getText().contains(vehicleModel));
         assertTrue(row.getText().contains("CONFIRMADO"));
+        pauseForVisualInspection();
 
         row.findElement(By.cssSelector("button.danger")).click();
         WebElement cancellationMessage = wait.until(ExpectedConditions.visibilityOfElementLocated(
@@ -114,6 +121,7 @@ class LoginAndVehiclesE2ETest {
         assertTrue(cancellationMessage.getText().contains("Agendamento cancelado."));
         wait.until(currentDriver -> currentDriver.findElement(scheduledRow)
                 .getText().contains("CANCELADO"));
+        pauseForVisualInspection();
         scheduledObservation = null;
     }
 
@@ -123,6 +131,7 @@ class LoginAndVehiclesE2ETest {
         driver.findElement(By.cssSelector("input[type='email']"))
                 .sendKeys("selenium-invalid@example.test");
         driver.findElement(By.cssSelector("input[type='password']")).sendKeys("invalid-password");
+        pauseForVisualInspection();
         wait.until(ExpectedConditions.elementToBeClickable(
                 By.cssSelector("button[type='submit']"))).click();
 
@@ -130,20 +139,40 @@ class LoginAndVehiclesE2ETest {
                 By.cssSelector(".message.error")));
         assertFalse(errorMessage.getText().isBlank());
         assertTrue(driver.getCurrentUrl().endsWith("/login"));
+        pauseForVisualInspection();
     }
 
     private void loginAsTestUser() {
         driver.get(applicationBaseUrl() + "/login");
         wait.until(currentDriver -> (Boolean) ((JavascriptExecutor) currentDriver).executeScript(
                 "return performance.getEntriesByType('resource').some(entry => entry.name.includes('/usuario/logado'))"));
+        pauseForVisualInspection();
         driver.findElement(By.cssSelector("input[type='email']"))
                 .sendKeys(requiredEnvironmentVariable("SELENIUM_TEST_EMAIL"));
         driver.findElement(By.cssSelector("input[type='password']"))
                 .sendKeys(requiredEnvironmentVariable("SELENIUM_TEST_PASSWORD"));
+        pauseForVisualInspection();
         wait.until(ExpectedConditions.elementToBeClickable(
                 By.cssSelector("button[type='submit']"))).click();
         wait.until(ExpectedConditions.visibilityOfElementLocated(
                 By.cssSelector("nav .user-name")));
+        pauseForVisualInspection();
+    }
+
+    private void pauseForVisualInspection() {
+        if (Boolean.parseBoolean(System.getProperty("selenium.headless", "false"))) {
+            return;
+        }
+        long delaySeconds = Long.getLong("selenium.stepDelaySeconds", 4L);
+        if (delaySeconds <= 0) {
+            return;
+        }
+        try {
+            Thread.sleep(Duration.ofSeconds(delaySeconds).toMillis());
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("Interrupted while pausing for visual inspection.", exception);
+        }
     }
 
     private String selectNextDateWithAvailability() {
