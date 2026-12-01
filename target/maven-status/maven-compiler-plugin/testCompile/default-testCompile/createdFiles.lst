@@ -1,2 +1,5 @@
 br\org\edu\ifrn\LojaCarro\controllers\CarroUsuarioLogIntegracaoTest.class
+br\org\edu\ifrn\LojaCarro\controllers\SpaRoutingTest.class
 br\org\edu\ifrn\LojaCarro\controllers\UsuarioControllerTest.class
+br\org\edu\ifrn\LojaCarro\services\AgendamentoServiceTest.class
+br\org\edu\ifrn\LojaCarro\controllers\AgendamentoControllerTest.class

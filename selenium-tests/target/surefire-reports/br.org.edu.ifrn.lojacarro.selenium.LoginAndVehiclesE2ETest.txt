@@ -1,4 +1,4 @@
 -------------------------------------------------------------------------------
 Test set: br.org.edu.ifrn.lojacarro.selenium.LoginAndVehiclesE2ETest
 -------------------------------------------------------------------------------
-Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 108.5 s -- in br.org.edu.ifrn.lojacarro.selenium.LoginAndVehiclesE2ETest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 256.6 s -- in br.org.edu.ifrn.lojacarro.selenium.LoginAndVehiclesE2ETest

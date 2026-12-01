@@ -31,9 +31,9 @@ public class AgendamentoController {
         try {
 <span class="fc" id="L32">            carroId = Long.valueOf(dados.get(&quot;carroId&quot;).toString());</span>
 <span class="fc" id="L33">            dataHora = LocalDateTime.parse(dados.get(&quot;dataHora&quot;).toString());</span>
-<span class="pc" id="L34">        } catch (NumberFormatException | java.time.format.DateTimeParseException ex) {</span>
+<span class="nc" id="L34">        } catch (NumberFormatException | java.time.format.DateTimeParseException ex) {</span>
 <span class="nc" id="L35">            throw new IllegalArgumentException(&quot;Veículo ou data/hora inválidos.&quot;);</span>
-        }
+<span class="fc" id="L36">        }</span>
 <span class="pc bpc" id="L37" title="1 of 2 branches missed.">        String observacao = dados.get(&quot;observacao&quot;) == null ? null : dados.get(&quot;observacao&quot;).toString();</span>
 <span class="fc" id="L38">        return ResponseEntity.ok(agendamentoService.criar(carroId, dataHora, observacao));</span>
     }

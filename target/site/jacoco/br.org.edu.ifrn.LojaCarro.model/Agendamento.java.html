@@ -22,9 +22,9 @@ public class Agendamento {
     @Column(updatable = false)
     private LocalDateTime dataCriacao;
 
-    @Enumerated(EnumType.STRING)
+<span class="fc" id="L25">    @Enumerated(EnumType.STRING)</span>
     @Column(nullable = false)
-<span class="fc" id="L27">    private StatusAgendamento status = StatusAgendamento.CONFIRMADO;</span>
+    private StatusAgendamento status = StatusAgendamento.CONFIRMADO;
 
     @Column(length = 500)
     private String observacao;

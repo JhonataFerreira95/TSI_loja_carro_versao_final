@@ -51,8 +51,8 @@ import java.util.Optional;
 <span class="fc" id="L51">        Usuario usuarioLogado = sessaoService.usuarioLogado().orElse(null);</span>
 <span class="pc bpc" id="L52" title="1 of 2 branches missed.">        boolean administrador = usuarioLogado != null</span>
 <span class="fc bfc" id="L53" title="All 2 branches covered.">                &amp;&amp; usuarioLogado.getPapel() == PapelUsuario.ADMIN;</span>
-<span class="fc bfc" id="L54" title="All 4 branches covered.">        if (!administrador &amp;&amp; usuarioId != null</span>
-<span class="pc bpc" id="L55" title="2 of 4 branches missed.">                &amp;&amp; (usuarioLogado == null || !usuarioId.equals(usuarioLogado.getId()))) {</span>
+<span class="pc bpc" id="L54" title="1 of 6 branches missed.">        if (!administrador &amp;&amp; usuarioId != null</span>
+<span class="pc bpc" id="L55" title="1 of 2 branches missed.">                &amp;&amp; (usuarioLogado == null || !usuarioId.equals(usuarioLogado.getId()))) {</span>
 <span class="fc" id="L56">            throw new CarroException(&quot;Usuários comuns só podem cadastrar carros na própria conta.&quot;);</span>
         }
 <span class="fc bfc" id="L58" title="All 4 branches covered.">        Usuario responsavel = administrador &amp;&amp; usuarioId != null ? buscarUsuario(usuarioId) : usuarioLogado;</span>
@@ -192,7 +192,7 @@ import java.util.Optional;
 <span class="nc" id="L192">        carro.setStatus(status);</span>
 <span class="nc" id="L193">        Carro atualizado = carroRepository.save(carro);</span>
 <span class="nc" id="L194">        logService.registrar(&quot;ATUALIZAR&quot;, ENTIDADE,</span>
-<span class="nc" id="L195">                &quot;Situação do carro ID &quot; + id + &quot; alterada para &quot; + status);</span>
+                &quot;Situação do carro ID &quot; + id + &quot; alterada para &quot; + status);
 <span class="nc" id="L196">        return atualizado;</span>
     }
 

@@ -335,11 +335,11 @@ No Git Bash, use:
 ./mvnw test
 ```
 
-O resultado dos testes e eventuais falhas ficam em `target/surefire-reports`. Para executar também
-a fase de verificação e gerar o relatório HTML do JaCoCo:
+O resultado dos testes e eventuais falhas ficam em `target/surefire-reports`. O relatório HTML do
+JaCoCo é gerado automaticamente ao executar os testes:
 
-```powershell
-.\mvnw.cmd verify
+```bash
+./mvnw test
 ```
 
 Relatório de cobertura: `target/site/jacoco/index.html`.

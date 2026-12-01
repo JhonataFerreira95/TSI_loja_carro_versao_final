@@ -18,9 +18,9 @@ public class Usuario {
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String senha;
     private LocalDateTime dataCadastro;
-    @Enumerated(EnumType.STRING)
+<span class="fc" id="L21">    @Enumerated(EnumType.STRING)</span>
     @Column(nullable = false, length = 20, columnDefinition = &quot;varchar(20) default 'USER'&quot;)
-<span class="fc" id="L23">    private PapelUsuario papel = PapelUsuario.USER;</span>
+    private PapelUsuario papel = PapelUsuario.USER;
 
 <span class="fc" id="L25">    public Usuario() {</span>
 <span class="fc" id="L26">    }</span>

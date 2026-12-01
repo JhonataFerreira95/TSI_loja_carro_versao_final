@@ -70,20 +70,20 @@ public class ImagemCarroService {
 
         try {
 <span class="fc" id="L72">            Files.deleteIfExists(arquivo);</span>
-<span class="pc" id="L73">        } catch (IOException ex) {</span>
+<span class="nc" id="L73">        } catch (IOException ex) {</span>
 <span class="nc" id="L74">            throw new CarroException(&quot;Não foi possível remover a imagem do armazenamento local.&quot;);</span>
-        }
+<span class="fc" id="L75">        }</span>
 <span class="fc" id="L76">    }</span>
 
     private String identificarExtensao(byte[] conteudo) {
-<span class="pc bpc" id="L79" title="2 of 4 branches missed.">        if (conteudo.length &gt;= 3 &amp;&amp; (conteudo[0] &amp; 0xff) == 0xff</span>
-<span class="nc bnc" id="L80" title="All 4 branches missed.">                &amp;&amp; (conteudo[1] &amp; 0xff) == 0xd8 &amp;&amp; (conteudo[2] &amp; 0xff) == 0xff) {</span>
+<span class="pc bpc" id="L79" title="6 of 8 branches missed.">        if (conteudo.length &gt;= 3 &amp;&amp; (conteudo[0] &amp; 0xff) == 0xff</span>
+                &amp;&amp; (conteudo[1] &amp; 0xff) == 0xd8 &amp;&amp; (conteudo[2] &amp; 0xff) == 0xff) {
 <span class="nc" id="L81">            return &quot;.jpg&quot;;</span>
         }
-<span class="pc bpc" id="L83" title="1 of 4 branches missed.">        if (conteudo.length &gt;= 8 &amp;&amp; (conteudo[0] &amp; 0xff) == 0x89</span>
-<span class="pc bpc" id="L84" title="3 of 6 branches missed.">                &amp;&amp; conteudo[1] == 'P' &amp;&amp; conteudo[2] == 'N' &amp;&amp; conteudo[3] == 'G'</span>
-<span class="pc bpc" id="L85" title="2 of 4 branches missed.">                &amp;&amp; (conteudo[4] &amp; 0xff) == 0x0d &amp;&amp; (conteudo[5] &amp; 0xff) == 0x0a</span>
-<span class="pc bpc" id="L86" title="2 of 4 branches missed.">                &amp;&amp; (conteudo[6] &amp; 0xff) == 0x1a &amp;&amp; (conteudo[7] &amp; 0xff) == 0x0a) {</span>
+<span class="pc bpc" id="L83" title="8 of 18 branches missed.">        if (conteudo.length &gt;= 8 &amp;&amp; (conteudo[0] &amp; 0xff) == 0x89</span>
+                &amp;&amp; conteudo[1] == 'P' &amp;&amp; conteudo[2] == 'N' &amp;&amp; conteudo[3] == 'G'
+                &amp;&amp; (conteudo[4] &amp; 0xff) == 0x0d &amp;&amp; (conteudo[5] &amp; 0xff) == 0x0a
+                &amp;&amp; (conteudo[6] &amp; 0xff) == 0x1a &amp;&amp; (conteudo[7] &amp; 0xff) == 0x0a) {
 <span class="fc" id="L87">            return &quot;.png&quot;;</span>
         }
 <span class="pc bpc" id="L89" title="1 of 2 branches missed.">        if (conteudo.length &gt;= 6) {</span>
