@@ -45,6 +45,7 @@ public class AgendamentoService {
         Carro carro = carroRepository.findByIdForUpdate(carroId)
                 .orElseThrow(() -> new IllegalArgumentException("Veículo não encontrado."));
         validarCarroDisponivel(carro);
+        validarSemOutroAgendamentoAtivo(cliente, carroId, null);
         validarSemConflito(carroId, dataHora, null);
 
         Agendamento agendamento = new Agendamento();
@@ -130,6 +131,8 @@ public class AgendamentoService {
                 validarDataHora(agendamento.getDataHora());
             }
             validarCarroDisponivel(agendamento.getCarro());
+            validarSemOutroAgendamentoAtivo(
+                    agendamento.getCliente(), carroId, agendamento.getId());
             validarSemConflito(carroId, agendamento.getDataHora(), id);
         }
         agendamento.setStatus(status);
@@ -159,6 +162,18 @@ public class AgendamentoService {
     private void validarCarroDisponivel(Carro carro) {
         if (carro.getStatus() != StatusCarro.DISPONIVEL) {
             throw new IllegalArgumentException("Este veículo não está disponível para test drive.");
+        }
+    }
+
+    private void validarSemOutroAgendamentoAtivo(Usuario cliente, Long carroId, Long agendamentoIdIgnorado) {
+        boolean existeOutroAgendamento = agendamentoIdIgnorado == null
+                ? agendamentoRepository.existsByCliente_IdAndCarro_IdAndStatusIn(
+                        cliente.getId(), carroId, STATUS_ATIVOS)
+                : agendamentoRepository.existsByCliente_IdAndCarro_IdAndStatusInAndIdNot(
+                        cliente.getId(), carroId, STATUS_ATIVOS, agendamentoIdIgnorado);
+        if (existeOutroAgendamento) {
+            throw new AgendamentoConflitoException(
+                    "Você já possui um agendamento ativo para este veículo. Cancele-o antes de agendar novamente.");
         }
     }
 

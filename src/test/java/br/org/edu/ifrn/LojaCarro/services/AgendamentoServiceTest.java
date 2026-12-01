@@ -59,6 +59,9 @@ class AgendamentoServiceTest {
         LocalDateTime inicio = LocalDate.now().plusDays(2).atTime(14, 0);
         when(sessaoService.usuarioLogado()).thenReturn(Optional.of(cliente));
         when(carroRepository.findByIdForUpdate(carro.getId())).thenReturn(Optional.of(carro));
+        when(agendamentoRepository.existsByCliente_IdAndCarro_IdAndStatusIn(
+                cliente.getId(), carro.getId(), List.of(StatusAgendamento.CONFIRMADO, StatusAgendamento.PENDENTE)))
+                .thenReturn(false);
         when(agendamentoRepository
                 .findByCarro_IdAndDataHoraLessThanAndDataHoraGreaterThanAndStatusIn(
                         any(), any(), any(), anyCollection()))
@@ -74,6 +77,27 @@ class AgendamentoServiceTest {
         assertEquals("Teste", resultado.getObservacao());
         assertEquals(StatusAgendamento.CONFIRMADO, resultado.getStatus());
         verify(agendamentoRepository).save(resultado);
+    }
+
+    @Test
+    void rejeitaSegundoAgendamentoAtivoDoMesmoClienteParaOMesmoVeiculo() {
+        LocalDateTime inicio = LocalDate.now().plusDays(2).atTime(14, 30);
+        when(sessaoService.usuarioLogado()).thenReturn(Optional.of(cliente));
+        when(carroRepository.findByIdForUpdate(carro.getId())).thenReturn(Optional.of(carro));
+        when(agendamentoRepository.existsByCliente_IdAndCarro_IdAndStatusIn(
+                cliente.getId(), carro.getId(), List.of(StatusAgendamento.CONFIRMADO, StatusAgendamento.PENDENTE)))
+                .thenReturn(true);
+
+        AgendamentoConflitoException exception = assertThrows(AgendamentoConflitoException.class,
+                () -> service.criar(carro.getId(), inicio, "Segundo test drive"));
+
+        assertEquals(
+                "Você já possui um agendamento ativo para este veículo. Cancele-o antes de agendar novamente.",
+                exception.getMessage());
+        verify(agendamentoRepository, never()).save(any(Agendamento.class));
+        verify(agendamentoRepository, never())
+                .findByCarro_IdAndDataHoraLessThanAndDataHoraGreaterThanAndStatusIn(
+                        any(), any(), any(), anyCollection());
     }
 
     @Test
@@ -139,6 +163,24 @@ class AgendamentoServiceTest {
 
         assertEquals(StatusAgendamento.CANCELADO, resultado.getStatus());
         verify(agendamentoRepository).save(agendamento);
+    }
+
+    @Test
+    void naoReativaAgendamentoQuandoClienteJaTemOutroAtivoParaMesmoVeiculo() {
+        when(carroRepository.findByIdForUpdate(carro.getId())).thenReturn(Optional.of(carro));
+        Agendamento cancelado = agendamentoDoCliente(
+                cliente, LocalDate.now().plusDays(2).atTime(14, 0), StatusAgendamento.CANCELADO);
+        cancelado.setId(41L);
+        when(agendamentoRepository.findById(cancelado.getId())).thenReturn(Optional.of(cancelado));
+        when(agendamentoRepository.existsByCliente_IdAndCarro_IdAndStatusInAndIdNot(
+                cliente.getId(), carro.getId(),
+                List.of(StatusAgendamento.CONFIRMADO, StatusAgendamento.PENDENTE), cancelado.getId()))
+                .thenReturn(true);
+
+        assertThrows(AgendamentoConflitoException.class,
+                () -> service.alterarStatus(cancelado.getId(), StatusAgendamento.CONFIRMADO));
+
+        verify(agendamentoRepository, never()).save(any(Agendamento.class));
     }
 
     @Test

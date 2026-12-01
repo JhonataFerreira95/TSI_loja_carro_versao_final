@@ -12,6 +12,12 @@ import java.util.List;
 public interface AgendamentoRepository extends JpaRepository<Agendamento, Long> {
     List<Agendamento> findByClienteOrderByDataHoraDesc(Usuario cliente);
 
+    boolean existsByCliente_IdAndCarro_IdAndStatusIn(
+            Long clienteId, Long carroId, Collection<StatusAgendamento> status);
+
+    boolean existsByCliente_IdAndCarro_IdAndStatusInAndIdNot(
+            Long clienteId, Long carroId, Collection<StatusAgendamento> status, Long id);
+
     List<Agendamento> findByCarro_IdAndDataHoraLessThanAndDataHoraGreaterThanAndStatusIn(
             Long carroId, LocalDateTime fim, LocalDateTime inicio, Collection<StatusAgendamento> status);
 

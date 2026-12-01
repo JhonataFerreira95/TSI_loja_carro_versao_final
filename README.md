@@ -323,10 +323,16 @@ Principais endpoints:
 ### Testes backend
 
 Os testes backend usam JUnit 5, Spring Boot Test, MockMvc e H2 em memória; não precisam de um
-servidor MySQL em execução. Na raiz do projeto, execute:
+servidor MySQL nem da aplicação em execução. Execute na raiz do projeto:
 
 ```powershell
 .\mvnw.cmd test
+```
+
+No Git Bash, use:
+
+```bash
+./mvnw test
 ```
 
 O resultado dos testes e eventuais falhas ficam em `target/surefire-reports`. Para executar também
@@ -337,6 +343,18 @@ a fase de verificação e gerar o relatório HTML do JaCoCo:
 ```
 
 Relatório de cobertura: `target/site/jacoco/index.html`.
+
+#### O que os testes backend verificam
+
+A suíte possui 43 testes:
+
+| Grupo | Testes | Cobertura |
+|---|---:|---|
+| `AgendamentoServiceTest` | 11 | Criação e validação de agendamentos, conflito de horário, limite de um agendamento ativo por veículo, disponibilidade, cancelamento e permissões do cliente. |
+| `AgendamentoControllerTest` | 6 | Endpoints de agendamento, horários disponíveis, cancelamento que libera horário, concorrência, filtros e atualização de status pelo administrador. |
+| `CarroUsuarioLogIntegracaoTest` | 10 | Cadastro e propriedade de veículos, upload e validação de imagens, permissões para fotos, exclusão de usuários com veículos, listagem pública e registros de log. |
+| `UsuarioControllerTest` | 11 | CRUD de usuários, autenticação e sessão, permissões de usuário/admin, validações de e-mail e senha, exclusão e consulta de logs. |
+| `SpaRoutingTest` | 5 | Encaminhamento das rotas do frontend para a aplicação Angular. |
 
 ### Testes frontend
 
@@ -352,6 +370,15 @@ O comando exige Google Chrome ou Chromium instalado. Se o navegador não estiver
 configure `CHROME_BIN` com o caminho completo do executável antes de executar os testes. O relatório
 HTML de cobertura é gerado em `frontend/coverage/`.
 
+#### O que os testes frontend verificam
+
+Os seis testes Angular cobrem:
+
+- Login: validação de e-mail/senha inválidos e autenticação válida com navegação para a página inicial.
+- Veículos: renderização dos veículos recebidos da API e filtragem por modelo.
+- API: consulta pública de veículos e envio de credenciais no login, atualizando o usuário autenticado.
+- Test drive: criação de agendamento para o horário selecionado.
+
 Exemplo no PowerShell (ajuste o caminho se o Chrome estiver instalado em outro local):
 
 ```powershell
@@ -361,38 +388,74 @@ npm test -- --watch=false --browsers=ChromeHeadless --code-coverage
 
 ### Testes de navegador com Selenium
 
-Os testes Selenium ficam no projeto Maven isolado `selenium-tests/`; assim, não são executados junto
-com `.\mvnw.cmd test`. Eles cobrem login com sucesso, navegação até a lista de veículos e rejeição de
-credenciais inválidas.
+Os testes Selenium ficam no projeto Maven isolado `selenium-tests/` e não são executados junto com
+os testes backend. A suíte tem quatro fluxos:
 
-1. Inicie a aplicação na raiz do projeto:
+1. Login válido e navegação até a lista de veículos.
+2. Agendamento em data futura e horário disponível, verificação em “Meus agendamentos” e cancelamento.
+3. Rejeição de login com credenciais inválidas.
+4. Bloqueio de um segundo agendamento ativo para o mesmo veículo e cancelamento, pela interface, da
+   reserva usada nessa verificação.
+
+Use uma conta descartável: os cenários cancelam as reservas usadas ou criadas para não deixar
+agendamentos de teste ativos.
+
+Pré-requisitos:
+
+- Java e Maven disponíveis no `PATH`.
+- Microsoft Edge instalado (padrão) ou Google Chrome.
+- MySQL em execução e configurado para a aplicação.
+- Uma conta descartável cadastrada e pelo menos um veículo `DISPONIVEL`.
+- O Selenium Manager pode precisar de acesso à internet na primeira execução para obter o driver.
+
+#### 1. Inicie a aplicação sem Docker
+
+Na raiz do projeto, em um terminal separado, inicie o backend:
 
 ```powershell
-docker compose up --build
+$env:SERVER = "dev"
+.\mvnw.cmd spring-boot:run
 ```
 
-2. Crie pela tela de cadastro uma conta descartável para os testes. Não use credenciais de produção.
-3. Em outro PowerShell, defina as credenciais dessa conta e execute a suíte:
+No Git Bash:
+
+```bash
+SERVER=dev ./mvnw spring-boot:run
+```
+
+O perfil de desenvolvimento usa `jdbc:mysql://localhost:3306/carros`, usuário `root` e senha
+`root` por padrão. A aplicação deve responder em `http://localhost:8080`. Cadastre pela interface
+uma conta descartável; não use credenciais de produção. O teste de agendamento procura horários
+disponíveis nos próximos 14 dias.
+
+#### 2. Execute o Selenium
+
+Em outro terminal, na raiz do projeto, use uma das opções abaixo. Substitua os valores pelos da
+conta descartável. Sem `selenium.headless=true`, o Edge abre visivelmente. A pausa padrão de 4
+segundos entre etapas permite acompanhar o fluxo; ajuste `selenium.stepDelaySeconds` para mudar
+essa pausa.
+
+PowerShell:
 
 ```powershell
+Set-Location .\selenium-tests
+$env:SELENIUM_TEST_EMAIL = "email-da-conta-de-teste"
+$env:SELENIUM_TEST_PASSWORD = "senha-da-conta-de-teste"
+mvn test '-Dselenium.browser=edge' '-Dapp.baseUrl=http://localhost:8080' '-Dselenium.stepDelaySeconds=4'
+Remove-Item Env:\SELENIUM_TEST_EMAIL, Env:\SELENIUM_TEST_PASSWORD
+```
+
+Git Bash:
+
+```bash
 cd selenium-tests
-$env:SELENIUM_TEST_EMAIL = "selenium.teste@example.com"
-$env:SELENIUM_TEST_PASSWORD = "senha-descartavel"
-mvn test
+SELENIUM_TEST_EMAIL='email-da-conta-de-teste' SELENIUM_TEST_PASSWORD='senha-da-conta-de-teste' \
+  mvn test '-Dselenium.browser=edge' '-Dapp.baseUrl=http://localhost:8080' '-Dselenium.stepDelaySeconds=4'
 ```
 
-Por padrão, a suíte abre o Microsoft Edge instalado no computador e testa `http://localhost:8080`.
-O Selenium Manager resolve o driver do navegador automaticamente; a primeira execução pode precisar
-de acesso à internet. Para usar Chrome ou executar sem janela:
-
-```powershell
-mvn test '-Dselenium.browser=chrome' '-Dselenium.headless=true'
-```
-
-Para testar outra URL, use `mvn test '-Dapp.baseUrl=http://localhost:4200'`. O backend precisa
-continuar acessível em `http://localhost:8080` para a API. Os relatórios ficam em
-`selenium-tests/target/`.
-Para encerrar o ambiente Docker, execute `docker compose down` na raiz do projeto.
+Para executar sem janela, adicione `'-Dselenium.headless=true'`; nesse modo, as pausas visuais não
+são aplicadas. Para usar Chrome, troque `selenium.browser=edge` por `selenium.browser=chrome`.
+Os relatórios ficam em `selenium-tests/target/`.
 
 ## Endereço da aplicação publicada
 

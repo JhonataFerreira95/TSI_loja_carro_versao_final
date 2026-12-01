@@ -117,12 +117,18 @@ class AgendamentoControllerTest {
         reservar(corolla.getId(), data.atTime(14, 0), sessaoCliente)
                 .andExpect(status().isOk());
 
-        reservar(corolla.getId(), data.atTime(14, 15), sessaoCliente)
+        Usuario outroCliente = usuarioRepository.save(new Usuario("João", "joao@test.com", "senha"));
+        MockHttpSession sessaoOutroCliente = sessao(outroCliente);
+        reservar(corolla.getId(), data.atTime(14, 15), sessaoOutroCliente)
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.erro", containsString("já possui")));
+                .andExpect(jsonPath("$.erro", containsString("nesse horário")));
 
-        reservar(corolla.getId(), data.atTime(14, 30), sessaoCliente)
+        reservar(corolla.getId(), data.atTime(14, 30), sessaoOutroCliente)
                 .andExpect(status().isOk());
+
+        reservar(corolla.getId(), data.atTime(15, 0), sessaoCliente)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.erro", containsString("agendamento ativo para este veículo")));
 
         Carro civic = carroRepository.save(new Carro("Honda Civic", 2025));
         reservar(civic.getId(), data.atTime(14, 0), sessaoCliente)
