@@ -1,19 +1,4 @@
 -------------------------------------------------------------------------------
 Test set: br.org.edu.ifrn.lojacarro.selenium.LoginAndVehiclesE2ETest
 -------------------------------------------------------------------------------
-Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 18.72 s <<< FAILURE! -- in br.org.edu.ifrn.lojacarro.selenium.LoginAndVehiclesE2ETest
-br.org.edu.ifrn.lojacarro.selenium.LoginAndVehiclesE2ETest.logsInAndSchedulesThenCancelsTestDrive -- Time elapsed: 18.69 s <<< ERROR!
-org.openqa.selenium.TimeoutException: 
-Expected condition failed: waiting for visibility of element located by By.cssSelector: main form p b (tried for 15 second(s) with 500 milliseconds interval)
-Build info: version: '4.35.0', revision: '1c58e5028b'
-System info: os.name: 'Windows 10', os.arch: 'amd64', os.version: '10.0', java.version: '25.0.3'
-Driver info: org.openqa.selenium.edge.EdgeDriver
-Capabilities {acceptInsecureCerts: false, browserName: MicrosoftEdge, browserVersion: 158.0.4370.45, fedcm:accounts: true, goog:processID: 31360, ms:edgeOptions: {debuggerAddress: localhost:53675}, msedge: {msedgedriverVersion: 158.0.4370.45 (b68f96124790..., userDataDir: C:\Users\Bass\AppData\Local...}, networkConnectionEnabled: false, pageLoadStrategy: normal, platformName: windows, proxy: Proxy(), se:cdp: ws://localhost:53675/devtoo..., se:cdpVersion: 158.0.4370.45, setWindowRect: true, strictFileInteractability: false, timeouts: {implicit: 0, pageLoad: 300000, script: 30000}, unhandledPromptBehavior: dismiss and notify, userAgent: Mozilla/5.0 (Windows NT 10...., webauthn:extension:cmtgKey: true, webauthn:extension:credBlob: true, webauthn:extension:largeBlob: true, webauthn:extension:minPinLength: true, webauthn:extension:prf: true, webauthn:virtualAuthenticators: true}
-Session ID: c73f390bcf4fddcfe72f5c27d85d69f1
-	at org.openqa.selenium.support.ui.WebDriverWait.timeoutException(WebDriverWait.java:84)
-	at org.openqa.selenium.support.ui.FluentWait.until(FluentWait.java:228)
-	at br.org.edu.ifrn.lojacarro.selenium.LoginAndVehiclesE2ETest.logsInAndSchedulesThenCancelsTestDrive(LoginAndVehiclesE2ETest.java:86)
-	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
-
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 11.07 s -- in br.org.edu.ifrn.lojacarro.selenium.LoginAndVehiclesE2ETest

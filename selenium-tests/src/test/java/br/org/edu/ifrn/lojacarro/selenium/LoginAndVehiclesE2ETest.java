@@ -84,7 +84,7 @@ class LoginAndVehiclesE2ETest {
         wait.until(ExpectedConditions.visibilityOfElementLocated(
                 By.cssSelector("main form input[type='date']")));
         String vehicleModel = wait.until(ExpectedConditions.visibilityOfElementLocated(
-                By.cssSelector("main > p b"))).getText();
+                By.cssSelector("main p b"))).getText();
         String selectedDate = selectNextDateWithAvailability();
         assertFalse(selectedDate.isBlank(), "Nenhum horário disponível nos próximos 14 dias.");
 
