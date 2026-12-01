@@ -76,11 +76,12 @@ class LoginAndVehiclesE2ETest {
         assertTrue(vehiclesHeading.getText().contains("Veículos disponíveis"));
         wait.until(currentDriver -> currentDriver.findElements(By.cssSelector("main .loading")).isEmpty());
         pauseForVisualInspection();
-        String vehicleId = firstAvailableVehicleId();
+        String vehicleId = firstAvailableVehicleIdWithoutActiveAppointment();
         if (vehicleId.startsWith("ERROR:")) {
             throw new IllegalStateException(vehicleId.substring("ERROR:".length()));
         }
-        assertFalse(vehicleId.isBlank(), "Nenhum veículo disponível para test drive foi encontrado.");
+        assertFalse(vehicleId.isBlank(),
+                "Nenhum veículo disponível sem agendamento ativo foi encontrado para o test drive.");
         driver.get(applicationBaseUrl() + "/test-drive/" + vehicleId);
 
         wait.until(ExpectedConditions.visibilityOfElementLocated(
@@ -270,6 +271,25 @@ class LoginAndVehiclesE2ETest {
                         "return response.json();" +
                         "}).then(carros => {" +
                         "const carro = carros.find(item => item.status === 'DISPONIVEL');" +
+                        "done(carro ? String(carro.id) : '');" +
+                        "}).catch(error => done('ERROR:' + error.message));");
+    }
+
+    private String firstAvailableVehicleIdWithoutActiveAppointment() {
+        return (String) ((JavascriptExecutor) driver).executeAsyncScript(
+                "const done = arguments[arguments.length - 1];" +
+                        "fetch('/carro/listarCarros').then(response => {" +
+                        "if (!response.ok) throw new Error('Falha ao carregar veículos.');" +
+                        "return response.json();" +
+                        "}).then(async carros => {" +
+                        "const response = await fetch('/agendamento/meus');" +
+                        "if (!response.ok) throw new Error('Falha ao consultar agendamentos.');" +
+                        "const agendamentos = await response.json();" +
+                        "const ativos = new Set(agendamentos" +
+                        ".filter(item => ['CONFIRMADO', 'PENDENTE'].includes(item.status))" +
+                        ".map(item => String(item.carro.id)));" +
+                        "const carro = carros.find(item => item.status === 'DISPONIVEL' " +
+                        "&& !ativos.has(String(item.id)));" +
                         "done(carro ? String(carro.id) : '');" +
                         "}).catch(error => done('ERROR:' + error.message));");
     }
