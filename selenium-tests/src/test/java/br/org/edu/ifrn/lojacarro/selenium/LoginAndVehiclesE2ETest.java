@@ -109,7 +109,7 @@ class LoginAndVehiclesE2ETest {
         pauseForVisualInspection();
 
         driver.findElement(By.cssSelector("nav a[href='/meus-agendamentos']")).click();
-        By scheduledRow = scheduledAppointmentRow();
+        By scheduledRow = scheduledAppointmentRows();
         WebElement row = wait.until(ExpectedConditions.visibilityOfElementLocated(scheduledRow));
         assertTrue(row.getText().contains(vehicleModel));
         assertTrue(row.getText().contains("CONFIRMADO"));
@@ -123,6 +123,72 @@ class LoginAndVehiclesE2ETest {
                 .getText().contains("CANCELADO"));
         pauseForVisualInspection();
         scheduledObservation = null;
+    }
+
+    @Test
+    void blocksSecondActiveAppointmentForSameVehicle() {
+        loginAsTestUser();
+        driver.findElement(By.cssSelector("nav a[href='/veiculos']")).click();
+        wait.until(ExpectedConditions.visibilityOfElementLocated(
+                By.cssSelector("main h1")));
+        wait.until(currentDriver -> currentDriver.findElements(By.cssSelector("main .loading")).isEmpty());
+
+        String vehicleId = firstAvailableVehicleId();
+        if (vehicleId.startsWith("ERROR:")) {
+            throw new IllegalStateException(vehicleId.substring("ERROR:".length()));
+        }
+        assertFalse(vehicleId.isBlank(), "Nenhum veículo disponível para test drive foi encontrado.");
+        driver.get(applicationBaseUrl() + "/test-drive/" + vehicleId);
+
+        wait.until(ExpectedConditions.visibilityOfElementLocated(
+                By.cssSelector("main form input[type='date']")));
+        String selectedDate = selectNextDateWithAvailability();
+        assertFalse(selectedDate.isBlank(), "Nenhum horário disponível nos próximos 14 dias.");
+        WebElement firstSlot = wait.until(ExpectedConditions.elementToBeClickable(
+                By.cssSelector("fieldset.slot-picker button.slot")));
+        String firstSlotLabel = firstSlot.getText().trim();
+        firstSlot.click();
+        wait.until(ExpectedConditions.attributeToBe(
+                By.cssSelector("fieldset.slot-picker button.slot"), "aria-pressed", "true"));
+
+        scheduledObservation = "selenium-duplicate-" + UUID.randomUUID();
+        driver.findElement(By.cssSelector("textarea")).sendKeys(scheduledObservation);
+        boolean alreadyHasActiveAppointment = hasActiveAppointmentForCar(vehicleId);
+
+        if (!alreadyHasActiveAppointment) {
+            driver.findElement(By.cssSelector("main form button[type='submit']")).click();
+            WebElement firstBookingMessage = wait.until(ExpectedConditions.visibilityOfElementLocated(
+                    By.cssSelector("main .message.success")));
+            assertTrue(firstBookingMessage.getText().contains("Test drive agendado com sucesso."));
+            pauseForVisualInspection();
+
+            wait.until(currentDriver -> {
+                String pickerText = currentDriver.findElement(
+                        By.cssSelector("fieldset.slot-picker")).getText();
+                List<WebElement> availableSlots = currentDriver.findElements(
+                        By.cssSelector("fieldset.slot-picker button.slot"));
+                return !pickerText.contains("Consultando horários...")
+                        && availableSlots.stream()
+                        .anyMatch(item -> !item.getText().trim().equals(firstSlotLabel));
+            });
+            WebElement secondSlot = driver.findElements(
+                            By.cssSelector("fieldset.slot-picker button.slot")).stream()
+                    .filter(item -> !item.getText().trim().equals(firstSlotLabel))
+                    .findFirst()
+                    .orElseThrow(() -> new AssertionError("Não há outro horário livre para testar o bloqueio."));
+            secondSlot.click();
+            wait.until(ExpectedConditions.attributeToBe(
+                    By.cssSelector("fieldset.slot-picker button.slot"), "aria-pressed", "true"));
+        }
+
+        pauseForVisualInspection();
+        driver.findElement(By.cssSelector("main form button[type='submit']")).click();
+        WebElement errorMessage = wait.until(ExpectedConditions.visibilityOfElementLocated(
+                By.cssSelector("main .message.error")));
+        assertTrue(errorMessage.getText().contains(
+                "Você já possui um agendamento ativo para este veículo."),
+                "O segundo agendamento ativo do mesmo veículo deveria ser bloqueado.");
+        pauseForVisualInspection();
     }
 
     @Test
@@ -208,6 +274,25 @@ class LoginAndVehiclesE2ETest {
                         "}).catch(error => done('ERROR:' + error.message));");
     }
 
+    private boolean hasActiveAppointmentForCar(String vehicleId) {
+        String result = (String) ((JavascriptExecutor) driver).executeAsyncScript(
+                "const vehicleId = arguments[0];" +
+                        "const done = arguments[arguments.length - 1];" +
+                        "fetch('/agendamento/meus').then(response => {" +
+                        "if (!response.ok) throw new Error('Falha ao consultar agendamentos.');" +
+                        "return response.json();" +
+                        "}).then(agendamentos => {" +
+                        "const ativo = agendamentos.some(item => String(item.carro.id) === vehicleId " +
+                        "&& ['CONFIRMADO', 'PENDENTE'].includes(item.status));" +
+                        "done(String(ativo));" +
+                        "}).catch(error => done('ERROR:' + error.message));",
+                vehicleId);
+        if (result.startsWith("ERROR:")) {
+            throw new IllegalStateException(result.substring("ERROR:".length()));
+        }
+        return Boolean.parseBoolean(result);
+    }
+
     private void cleanupScheduledAppointment() {
         if (driver == null || scheduledObservation == null) {
             return;
@@ -223,21 +308,23 @@ class LoginAndVehiclesE2ETest {
                     || !currentDriver.findElements(By.cssSelector("main tbody tr")).isEmpty());
         });
 
-        List<WebElement> rows = driver.findElements(By.cssSelector("main tbody tr"));
-        for (WebElement row : rows) {
-            if (!row.getText().contains(scheduledObservation)
-                    || row.getText().contains("CANCELADO")) {
-                continue;
+        By scheduledRows = scheduledAppointmentRows();
+        while (true) {
+            WebElement row = driver.findElements(scheduledRows).stream()
+                    .filter(item -> !item.getText().contains("CANCELADO"))
+                    .findFirst()
+                    .orElse(null);
+            if (row == null) {
+                break;
             }
             row.findElement(By.cssSelector("button.danger")).click();
-            wait.until(currentDriver -> currentDriver.findElement(scheduledAppointmentRow())
-                    .getText().contains("CANCELADO"));
-            break;
+            wait.until(currentDriver -> currentDriver.findElements(scheduledRows).stream()
+                    .noneMatch(item -> !item.getText().contains("CANCELADO")));
         }
         scheduledObservation = null;
     }
 
-    private By scheduledAppointmentRow() {
+    private By scheduledAppointmentRows() {
         return By.xpath("//main//tbody/tr[.//td[contains(., '" + scheduledObservation + "')]]");
     }
 
