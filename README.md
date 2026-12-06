@@ -18,8 +18,10 @@ Pré-requisitos:
 #### 1. Criar o banco
 
 ```sql
-CREATE DATABASE carros CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE Jhonata_banco CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
+
+O MySQL deve estar disponível em `localhost:3306` com o usuário `aluno` e a senha `12345`.
 
 #### 2. Executar o backend
 
@@ -86,6 +88,8 @@ A aplicação estará disponível em:
 http://localhost:8080
 ```
 
+O Compose cria o banco `Jhonata_banco` e o usuário `aluno` com a senha `12345`.
+
 Para encerrar:
 
 ```powershell
@@ -149,6 +153,21 @@ $env:SERVER = "prod"
 
 O Maven Wrapper pode ser substituído por `mvn` caso o Maven já esteja instalado.
 
+## Gerar os pacotes para entrega
+
+Na raiz do projeto, gere o frontend Angular e o JAR executável do backend:
+
+```powershell
+Push-Location .\frontend
+npm ci
+npm run build
+Compress-Archive -Path ..\src\main\resources\static\* -DestinationPath .\dist\frontend.zip -Force
+Pop-Location
+.\mvnw.cmd package
+```
+
+Os arquivos gerados são `target\LojaCarro-0.0.1-SNAPSHOT.jar` e `frontend\dist\frontend.zip`. O JAR inclui os arquivos compilados do frontend.
+
 ## Executar o frontend
 
 ```powershell
@@ -172,13 +191,15 @@ O banco padrão do perfil `dev` é:
 |---|---|
 | Host | `localhost` |
 | Porta | `3306` |
-| Banco | `carros` |
-| Usuário | `root` |
-| Senha | `root` |
+| Banco | `Jhonata_banco` |
+| Usuário | `aluno` |
+| Senha | `12345` |
 
 A configuração fica em [application-dev.properties](src/main/resources/application-dev.properties). O Hibernate utiliza `ddl-auto=update`, criando ou atualizando as tabelas automaticamente.
 
-No Docker Compose, o MySQL recebe `MYSQL_DATABASE=carros`, `MYSQL_ROOT_PASSWORD=root` e é publicado na porta `3306`.
+No Docker Compose, o MySQL é publicado na porta `3306` e recebe a mesma configuração. O banco deve existir antes de iniciar a aplicação sem Docker; o Hibernate cria as tabelas, mas não cria o schema.
+
+O projeto não possui integração com RabbitMQ atualmente. Caso ela seja adicionada, o serviço deve estar em `localhost` e pode usar as credenciais `aluno`/`12345` ou `admin`/`admin`.
 
 Os testes usam H2 em memória e não alteram o banco MySQL. A configuração está em [application.properties](src/test/resources/application.properties).
 
@@ -196,9 +217,9 @@ Exemplo PowerShell:
 
 ```powershell
 $env:SERVER = "prod"
-$env:SPRING_DATASOURCE_URL = "jdbc:mysql://localhost:3306/carros"
-$env:SPRING_DATASOURCE_USERNAME = "root"
-$env:SPRING_DATASOURCE_PASSWORD = "sua-senha-local"
+$env:SPRING_DATASOURCE_URL = "jdbc:mysql://localhost:3306/Jhonata_banco"
+$env:SPRING_DATASOURCE_USERNAME = "aluno"
+$env:SPRING_DATASOURCE_PASSWORD = "12345"
 $env:UPLOADS_DIR = "uploads"
 .\mvnw.cmd spring-boot:run
 ```
@@ -423,8 +444,8 @@ No Git Bash:
 SERVER=dev ./mvnw spring-boot:run
 ```
 
-O perfil de desenvolvimento usa `jdbc:mysql://localhost:3306/carros`, usuário `root` e senha
-`root` por padrão. A aplicação deve responder em `http://localhost:8080`. Cadastre pela interface
+O perfil de desenvolvimento usa `jdbc:mysql://localhost:3306/Jhonata_banco`, usuário `aluno` e senha
+`12345` por padrão. A aplicação deve responder em `http://localhost:8080`. Cadastre pela interface
 uma conta descartável; não use credenciais de produção. O teste de agendamento procura horários
 disponíveis nos próximos 14 dias.
 

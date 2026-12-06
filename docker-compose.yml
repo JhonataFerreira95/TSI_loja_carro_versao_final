@@ -6,9 +6,9 @@ services:
     container_name: loja-carro-app
     environment:
       SERVER: prod
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/carros
-      SPRING_DATASOURCE_USERNAME: root
-      SPRING_DATASOURCE_PASSWORD: root
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/Jhonata_banco
+      SPRING_DATASOURCE_USERNAME: aluno
+      SPRING_DATASOURCE_PASSWORD: "12345"
       UPLOADS_DIR: /app/uploads
     ports:
       - "8080:8080"
@@ -23,13 +23,15 @@ services:
     container_name: loja-carro-mysql
     environment:
       MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: carros
+      MYSQL_DATABASE: Jhonata_banco
+      MYSQL_USER: aluno
+      MYSQL_PASSWORD: "12345"
     ports:
       - "3306:3306"
     volumes:
       - mysql_data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-ualuno", "-p12345"]
       interval: 5s
       timeout: 5s
       retries: 20

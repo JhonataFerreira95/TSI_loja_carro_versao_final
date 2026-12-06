@@ -6,7 +6,7 @@ RUN mvn -q clean package -DskipTests
 
 FROM eclipse-temurin:25-jre
 WORKDIR /app
-COPY --from=build /workspace/target/LojaCarro-0.0.1-SNAPSHOT.war app.war
+COPY --from=build /workspace/target/LojaCarro-0.0.1-SNAPSHOT.jar app.jar
 RUN mkdir -p /app/uploads
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "/app/app.war"]
+ENTRYPOINT ["java", "-jar", "/app/app.jar"]

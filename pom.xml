@@ -13,7 +13,6 @@
 	<version>0.0.1-SNAPSHOT</version>
 	<name>LojaCarro</name>
 	<description>Loja de Carro</description>
-	<packaging>war</packaging>
 	<url/>
 	<licenses>
 		<license/>
