@@ -1,4 +1,4 @@
 -------------------------------------------------------------------------------
 Test set: br.org.edu.ifrn.LojaCarro.controllers.CarroUsuarioLogIntegracaoTest
 -------------------------------------------------------------------------------
-Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.806 s -- in br.org.edu.ifrn.LojaCarro.controllers.CarroUsuarioLogIntegracaoTest
+Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.595 s -- in br.org.edu.ifrn.LojaCarro.controllers.CarroUsuarioLogIntegracaoTest

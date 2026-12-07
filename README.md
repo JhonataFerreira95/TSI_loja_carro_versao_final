@@ -18,10 +18,11 @@ Pré-requisitos:
 #### 1. Criar o banco
 
 ```sql
-CREATE DATABASE Jhonata_banco CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE carros CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
-O MySQL deve estar disponível em `localhost:3306` com o usuário `aluno` e a senha `12345`.
+Para desenvolvimento, o MySQL deve estar disponível em `localhost:3306` com o usuário `root`
+e a senha `root`.
 
 #### 2. Executar o backend
 
@@ -166,7 +167,7 @@ Pop-Location
 .\mvnw.cmd package
 ```
 
-Os arquivos gerados são `target\LojaCarro-0.0.1-SNAPSHOT.jar` e `frontend\dist\frontend.zip`. O JAR inclui os arquivos compilados do frontend.
+Os arquivos gerados são `target\LojaCarro-0.0.1-SNAPSHOT.jar` e `frontend\dist\frontend.zip`. O JAR inclui os arquivos compilados do frontend e usa o perfil `prod` por padrão, com `localhost:3306/jhonata_banco` e o usuário `aluno`/senha `12345`. O schema precisa existir antes da execução. Para desenvolvimento, inicie com `SERVER=dev`.
 
 ## Executar o frontend
 
@@ -185,19 +186,21 @@ npm run build
 
 ## Configuração do banco de dados
 
-O banco padrão do perfil `dev` é:
+O perfil `dev` usa a configuração local:
 
 | Configuração | Valor |
 |---|---|
 | Host | `localhost` |
 | Porta | `3306` |
-| Banco | `Jhonata_banco` |
-| Usuário | `aluno` |
-| Senha | `12345` |
+| Banco | `carros` |
+| Usuário | `root` |
+| Senha | `root` |
 
 A configuração fica em [application-dev.properties](src/main/resources/application-dev.properties). O Hibernate utiliza `ddl-auto=update`, criando ou atualizando as tabelas automaticamente.
 
-No Docker Compose, o MySQL é publicado na porta `3306` e recebe a mesma configuração. O banco deve existir antes de iniciar a aplicação sem Docker; o Hibernate cria as tabelas, mas não cria o schema.
+O perfil `prod`, usado por padrão pelo JAR, conecta a `localhost:3306/jhonata_banco` com usuário `aluno` e senha `12345`; a configuração fica em [application-prod.properties](src/main/resources/application-prod.properties). O schema deve existir antes de iniciar a aplicação, pois o Hibernate cria/atualiza tabelas, mas não cria o banco.
+
+No Docker Compose, o MySQL é publicado na porta `3306` e usa o banco `Jhonata_banco`, usuário `aluno` e senha `12345`.
 
 O projeto não possui integração com RabbitMQ atualmente. Caso ela seja adicionada, o serviço deve estar em `localhost` e pode usar as credenciais `aluno`/`12345` ou `admin`/`admin`.
 
@@ -207,7 +210,7 @@ Os testes usam H2 em memória e não alteram o banco MySQL. A configuração est
 
 | Variável | Finalidade | Padrão |
 |---|---|---|
-| `SERVER` | Perfil Spring: `dev` ou `prod` | `dev` |
+| `SERVER` | Perfil Spring: `dev` ou `prod` | `prod` |
 | `UPLOADS_DIR` | Diretório de imagens dos veículos | `uploads` |
 | `SPRING_DATASOURCE_URL` | URL JDBC do banco | Perfil de execução |
 | `SPRING_DATASOURCE_USERNAME` | Usuário do banco | Perfil de execução |
@@ -217,7 +220,7 @@ Exemplo PowerShell:
 
 ```powershell
 $env:SERVER = "prod"
-$env:SPRING_DATASOURCE_URL = "jdbc:mysql://localhost:3306/Jhonata_banco"
+$env:SPRING_DATASOURCE_URL = "jdbc:mysql://localhost:3306/jhonata_banco?allowPublicKeyRetrieval=true"
 $env:SPRING_DATASOURCE_USERNAME = "aluno"
 $env:SPRING_DATASOURCE_PASSWORD = "12345"
 $env:UPLOADS_DIR = "uploads"
@@ -444,8 +447,8 @@ No Git Bash:
 SERVER=dev ./mvnw spring-boot:run
 ```
 
-O perfil de desenvolvimento usa `jdbc:mysql://localhost:3306/Jhonata_banco`, usuário `aluno` e senha
-`12345` por padrão. A aplicação deve responder em `http://localhost:8080`. Cadastre pela interface
+O perfil de desenvolvimento usa `jdbc:mysql://localhost:3306/carros`, usuário `root` e senha
+`root` por padrão. A aplicação deve responder em `http://localhost:8080`. Cadastre pela interface
 uma conta descartável; não use credenciais de produção. O teste de agendamento procura horários
 disponíveis nos próximos 14 dias.
 
