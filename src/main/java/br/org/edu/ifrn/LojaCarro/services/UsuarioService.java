@@ -7,6 +7,7 @@ import br.org.edu.ifrn.LojaCarro.repository.CarroRepository;
 import br.org.edu.ifrn.LojaCarro.repository.UsuarioRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -68,6 +69,24 @@ public class UsuarioService {
         Usuario salvo = usuarioRepository.save(u);
         logService.registrar("CRIAR", ENTIDADE, "Usuário criado: ID " + salvo.getId() + ", e-mail " + salvo.getEmail());
         return salvo;
+    }
+
+    @Transactional
+    public boolean bootstrapAdminIfAbsent(String email, String senha) {
+        if (usuarioRepository.findByEmail(email).isPresent()) {
+            return false;
+        }
+
+        validarNome("Administrador");
+        validarEmail(email, null);
+        validarSenha(senha);
+
+        Usuario admin = new Usuario("Administrador", email, criptografarSenha(senha));
+        admin.setDataCadastro(LocalDateTime.now());
+        admin.setPapel(PapelUsuario.ADMIN);
+        usuarioRepository.save(admin);
+        logService.registrar("CRIAR", ENTIDADE, "Conta administradora inicial criada");
+        return true;
     }
 
     public Usuario update(Usuario u) {

@@ -83,6 +83,17 @@ Na raiz do projeto, execute:
 docker compose up --build
 ```
 
+No Git Bash, defina uma senha forte para o administrador inicial antes de subir o Compose:
+
+```bash
+read -rsp "Senha forte para adm@gmail.com (mínimo 12 caracteres): " ADMIN_PASSWORD
+printf '\n'
+export ADMIN_PASSWORD
+docker compose up --build
+```
+
+O Compose cria `adm@gmail.com` com papel `ADMIN` na primeira inicialização, se a conta ainda não existir. O valor de `ADMIN_PASSWORD` é obrigatório para o bootstrap, não tem padrão no repositório e não é redefinido em inicializações posteriores.
+
 A aplicação estará disponível em:
 
 ```text
@@ -226,6 +237,9 @@ Os testes usam H2 em memória e não alteram o banco MySQL. A configuração est
 | `RABBITMQ_SSL_ENABLED` | Ativa TLS | `true` |
 | `RABBITMQ_AUDIT_LOGS_QUEUE` | Fila de auditoria | `lojacarro.logs` |
 | `RABBITMQ_AUDIT_LOGS_ENABLED` | Ativa publicação da auditoria | `true` |
+| `ADMIN_BOOTSTRAP_ENABLED` | Ativa a criação inicial do administrador no Compose | `true` |
+| `ADMIN_EMAIL` | E-mail do administrador inicial | `adm@gmail.com` |
+| `ADMIN_PASSWORD` | Senha forte do administrador inicial (mín. 12 caracteres) | Obrigatória no Compose |
 
 Exemplo PowerShell:
 
