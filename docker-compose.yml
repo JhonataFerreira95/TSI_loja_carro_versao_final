@@ -35,7 +35,7 @@ services:
       MYSQL_USER: aluno
       MYSQL_PASSWORD: "12345"
     ports:
-      - "3306:3306"
+      - "3307:3306"
     volumes:
       - mysql_data:/var/lib/mysql
     healthcheck:
