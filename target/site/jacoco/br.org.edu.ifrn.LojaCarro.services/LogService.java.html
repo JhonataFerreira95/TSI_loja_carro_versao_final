@@ -10,9 +10,9 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
-<span class="fc" id="L13">public class LogService {</span>
+<span class="nc" id="L13">public class LogService {</span>
 
-<span class="fc" id="L15">    private static final Logger logger = LoggerFactory.getLogger(LogService.class);</span>
+<span class="nc" id="L15">    private static final Logger logger = LoggerFactory.getLogger(LogService.class);</span>
 
     @Autowired
     private LogRepository logRepository;
@@ -20,17 +20,21 @@ import java.util.List;
     @Autowired
     private SessaoService sessaoService;
 
+    @Autowired
+    private LogAuditoriaPublisher logAuditoriaPublisher;
+
     // Registra a ação, e quem a fez, no arquivo de log e no banco de dados
     public void registrar(String acao, String entidade, String descricao) {
-<span class="fc" id="L25">        String usuario = sessaoService.usuarioLogado()</span>
-<span class="fc" id="L26">                .map(u -&gt; u.getNome() + &quot; (&quot; + u.getEmail() + &quot;)&quot;)</span>
-<span class="fc" id="L27">                .orElse(&quot;anônimo&quot;);</span>
-<span class="fc" id="L28">        logger.info(&quot;[{}] {} - {} - por {}&quot;, acao, entidade, descricao, usuario);</span>
-<span class="fc" id="L29">        logRepository.save(new LogSistema(acao, entidade, descricao, usuario));</span>
-<span class="fc" id="L30">    }</span>
+<span class="nc" id="L28">        String usuario = sessaoService.usuarioLogado()</span>
+<span class="nc" id="L29">                .map(u -&gt; u.getNome() + &quot; (&quot; + u.getEmail() + &quot;)&quot;)</span>
+<span class="nc" id="L30">                .orElse(&quot;anônimo&quot;);</span>
+<span class="nc" id="L31">        logger.info(&quot;[{}] {} - {} - por {}&quot;, acao, entidade, descricao, usuario);</span>
+<span class="nc" id="L32">        logRepository.save(new LogSistema(acao, entidade, descricao, usuario));</span>
+<span class="nc" id="L33">        logAuditoriaPublisher.publicar(acao, entidade);</span>
+<span class="nc" id="L34">    }</span>
 
     public List&lt;LogSistema&gt; findAll() {
-<span class="fc" id="L33">        return logRepository.findAllByOrderByIdDesc();</span>
+<span class="nc" id="L37">        return logRepository.findAllByOrderByIdDesc();</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

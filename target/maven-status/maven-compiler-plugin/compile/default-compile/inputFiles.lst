@@ -1,6 +1,7 @@
 C:\Users\Bass\Downloads\TSI_loja_carro_versao_final\src\main\java\br\org\edu\ifrn\LojaCarro\AgendamentoConflitoException.java
 C:\Users\Bass\Downloads\TSI_loja_carro_versao_final\src\main\java\br\org\edu\ifrn\LojaCarro\CarroException.java
 C:\Users\Bass\Downloads\TSI_loja_carro_versao_final\src\main\java\br\org\edu\ifrn\LojaCarro\config\LoginInterceptor.java
+C:\Users\Bass\Downloads\TSI_loja_carro_versao_final\src\main\java\br\org\edu\ifrn\LojaCarro\config\RabbitMqConfig.java
 C:\Users\Bass\Downloads\TSI_loja_carro_versao_final\src\main\java\br\org\edu\ifrn\LojaCarro\config\WebConfig.java
 C:\Users\Bass\Downloads\TSI_loja_carro_versao_final\src\main\java\br\org\edu\ifrn\LojaCarro\controllers\AgendamentoController.java
 C:\Users\Bass\Downloads\TSI_loja_carro_versao_final\src\main\java\br\org\edu\ifrn\LojaCarro\controllers\CarroController.java
@@ -10,6 +11,7 @@ C:\Users\Bass\Downloads\TSI_loja_carro_versao_final\src\main\java\br\org\edu\ifr
 C:\Users\Bass\Downloads\TSI_loja_carro_versao_final\src\main\java\br\org\edu\ifrn\LojaCarro\LojaCarroApplication.java
 C:\Users\Bass\Downloads\TSI_loja_carro_versao_final\src\main\java\br\org\edu\ifrn\LojaCarro\model\Agendamento.java
 C:\Users\Bass\Downloads\TSI_loja_carro_versao_final\src\main\java\br\org\edu\ifrn\LojaCarro\model\Carro.java
+C:\Users\Bass\Downloads\TSI_loja_carro_versao_final\src\main\java\br\org\edu\ifrn\LojaCarro\model\LogAuditoriaEvento.java
 C:\Users\Bass\Downloads\TSI_loja_carro_versao_final\src\main\java\br\org\edu\ifrn\LojaCarro\model\LogSistema.java
 C:\Users\Bass\Downloads\TSI_loja_carro_versao_final\src\main\java\br\org\edu\ifrn\LojaCarro\model\PapelUsuario.java
 C:\Users\Bass\Downloads\TSI_loja_carro_versao_final\src\main\java\br\org\edu\ifrn\LojaCarro\model\StatusAgendamento.java
@@ -22,6 +24,7 @@ C:\Users\Bass\Downloads\TSI_loja_carro_versao_final\src\main\java\br\org\edu\ifr
 C:\Users\Bass\Downloads\TSI_loja_carro_versao_final\src\main\java\br\org\edu\ifrn\LojaCarro\services\AgendamentoService.java
 C:\Users\Bass\Downloads\TSI_loja_carro_versao_final\src\main\java\br\org\edu\ifrn\LojaCarro\services\CarroService.java
 C:\Users\Bass\Downloads\TSI_loja_carro_versao_final\src\main\java\br\org\edu\ifrn\LojaCarro\services\ImagemCarroService.java
+C:\Users\Bass\Downloads\TSI_loja_carro_versao_final\src\main\java\br\org\edu\ifrn\LojaCarro\services\LogAuditoriaPublisher.java
 C:\Users\Bass\Downloads\TSI_loja_carro_versao_final\src\main\java\br\org\edu\ifrn\LojaCarro\services\LogService.java
 C:\Users\Bass\Downloads\TSI_loja_carro_versao_final\src\main\java\br\org\edu\ifrn\LojaCarro\services\SessaoService.java
 C:\Users\Bass\Downloads\TSI_loja_carro_versao_final\src\main\java\br\org\edu\ifrn\LojaCarro\services\UsuarioService.java

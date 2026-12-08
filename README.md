@@ -103,6 +103,7 @@ Os dados do MySQL e das imagens enviadas são mantidos nos volumes `mysql_data` 
 
 - Java 25
 - Spring Boot 3.5.7
+- Spring AMQP / RabbitMQ
 - Spring Web
 - Spring Data JPA / Hibernate
 - Maven
@@ -202,7 +203,9 @@ O perfil `prod`, usado por padrão pelo JAR, conecta a `localhost:3306/jhonata_b
 
 No Docker Compose, o MySQL é publicado na porta `3306` e usa o banco `Jhonata_banco`, usuário `aluno` e senha `12345`.
 
-O projeto não possui integração com RabbitMQ atualmente. Caso ela seja adicionada, o serviço deve estar em `localhost` e pode usar as credenciais `aluno`/`12345` ou `admin`/`admin`.
+Os eventos de auditoria também são publicados na fila durável `lojacarro.logs` do RabbitMQ em `18.231.139.24:5672`, usando TLS. A mensagem contém somente `acao`, `entidade` e `dataHora`; não inclui descrição, identificadores, nome ou e-mail. A gravação existente no banco e no arquivo de log permanece inalterada. Se a publicação falhar, a aplicação registra o erro localmente sem interromper a operação.
+
+Configure `RABBITMQ_PASSWORD` no ambiente antes de iniciar a aplicação ou executar `docker compose up --build`; não salve a senha no repositório. O listener TLS pode usar uma porta diferente: ajuste `RABBITMQ_PORT` conforme a configuração do broker (a porta TLS padrão é normalmente `5671`). Verifique também se o broker aceita conexões TLS nessa porta e se o firewall permite o acesso.
 
 Os testes usam H2 em memória e não alteram o banco MySQL. A configuração está em [application.properties](src/test/resources/application.properties).
 
@@ -215,6 +218,14 @@ Os testes usam H2 em memória e não alteram o banco MySQL. A configuração est
 | `SPRING_DATASOURCE_URL` | URL JDBC do banco | Perfil de execução |
 | `SPRING_DATASOURCE_USERNAME` | Usuário do banco | Perfil de execução |
 | `SPRING_DATASOURCE_PASSWORD` | Senha do banco | Perfil de execução |
+| `RABBITMQ_HOST` | Host do broker RabbitMQ | `18.231.139.24` |
+| `RABBITMQ_PORT` | Porta AMQP/TLS do broker | `5672` |
+| `RABBITMQ_USERNAME` | Usuário RabbitMQ | `2319` |
+| `RABBITMQ_PASSWORD` | Senha RabbitMQ | Sem padrão; configure no ambiente |
+| `RABBITMQ_VIRTUAL_HOST` | Virtual host RabbitMQ | `/` |
+| `RABBITMQ_SSL_ENABLED` | Ativa TLS | `true` |
+| `RABBITMQ_AUDIT_LOGS_QUEUE` | Fila de auditoria | `lojacarro.logs` |
+| `RABBITMQ_AUDIT_LOGS_ENABLED` | Ativa publicação da auditoria | `true` |
 
 Exemplo PowerShell:
 
@@ -223,6 +234,7 @@ $env:SERVER = "prod"
 $env:SPRING_DATASOURCE_URL = "jdbc:mysql://localhost:3306/jhonata_banco?allowPublicKeyRetrieval=true"
 $env:SPRING_DATASOURCE_USERNAME = "aluno"
 $env:SPRING_DATASOURCE_PASSWORD = "12345"
+$env:RABBITMQ_PASSWORD = "<senha do RabbitMQ>"
 $env:UPLOADS_DIR = "uploads"
 .\mvnw.cmd spring-boot:run
 ```

@@ -20,6 +20,9 @@ public class LogService {
     @Autowired
     private SessaoService sessaoService;
 
+    @Autowired
+    private LogAuditoriaPublisher logAuditoriaPublisher;
+
     // Registra a ação, e quem a fez, no arquivo de log e no banco de dados
     public void registrar(String acao, String entidade, String descricao) {
         String usuario = sessaoService.usuarioLogado()
@@ -27,6 +30,7 @@ public class LogService {
                 .orElse("anônimo");
         logger.info("[{}] {} - {} - por {}", acao, entidade, descricao, usuario);
         logRepository.save(new LogSistema(acao, entidade, descricao, usuario));
+        logAuditoriaPublisher.publicar(acao, entidade);
     }
 
     public List<LogSistema> findAll() {
