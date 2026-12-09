@@ -16,13 +16,17 @@ br\org\edu\ifrn\LojaCarro\config\LoginInterceptor.class
 br\org\edu\ifrn\LojaCarro\controllers\CarroController.class
 br\org\edu\ifrn\LojaCarro\repository\AgendamentoRepository.class
 br\org\edu\ifrn\LojaCarro\services\CarroService.class
+br\org\edu\ifrn\LojaCarro\config\RabbitMqConfig.class
 br\org\edu\ifrn\LojaCarro\model\Carro.class
+br\org\edu\ifrn\LojaCarro\services\LogAuditoriaPublisher.class
 br\org\edu\ifrn\LojaCarro\model\PapelUsuario.class
 br\org\edu\ifrn\LojaCarro\controllers\LogController.class
 br\org\edu\ifrn\LojaCarro\model\LogSistema.class
 br\org\edu\ifrn\LojaCarro\model\Usuario.class
 br\org\edu\ifrn\LojaCarro\repository\UsuarioRepository.class
+br\org\edu\ifrn\LojaCarro\model\LogAuditoriaEvento.class
 br\org\edu\ifrn\LojaCarro\controllers\UsuarioController.class
 br\org\edu\ifrn\LojaCarro\services\UsuarioService.class
+br\org\edu\ifrn\LojaCarro\config\AdminBootstrapRunner.class
 br\org\edu\ifrn\LojaCarro\AgendamentoConflitoException.class
 br\org\edu\ifrn\LojaCarro\services\ImagemCarroService.class
