@@ -77,13 +77,15 @@ Pré-requisitos:
 - Docker Desktop
 - Docker Compose
 
-Na raiz do projeto, execute:
+Na raiz do projeto, defina uma senha forte para o administrador inicial antes de subir o Compose.
+No PowerShell:
 
 ```powershell
+$env:ADMIN_PASSWORD = Read-Host "Senha forte para adm@gmail.com (mínimo 12 caracteres)"
 docker compose up --build
 ```
 
-No Git Bash, defina uma senha forte para o administrador inicial antes de subir o Compose:
+No Git Bash:
 
 ```bash
 read -rsp "Senha forte para adm@gmail.com (mínimo 12 caracteres): " ADMIN_PASSWORD
@@ -92,7 +94,19 @@ export ADMIN_PASSWORD
 docker compose up --build
 ```
 
-O Compose cria `adm@gmail.com` com papel `ADMIN` na primeira inicialização, se a conta ainda não existir. O valor de `ADMIN_PASSWORD` é obrigatório para o bootstrap, não tem padrão no repositório e não é redefinido em inicializações posteriores.
+O Compose cria `adm@gmail.com` com papel `ADMIN` na primeira inicialização, usando o valor informado em `ADMIN_PASSWORD`. A senha deve ter pelo menos 12 caracteres. O valor é obrigatório para o bootstrap e não possui padrão no repositório.
+
+Se `adm@gmail.com` já existir no banco, o bootstrap não altera a conta nem redefine a senha. Para uma instalação nova ou após remover o volume `mysql_data`, use `ADMIN_PASSWORD` para definir a senha da conta criada.
+
+Para remover os dados locais e recriar o banco e o usuário administrador:
+
+```powershell
+$env:ADMIN_PASSWORD = Read-Host "Nova senha do administrador (mínimo 12 caracteres)"
+docker compose down -v
+docker compose up --build
+```
+
+O comando `docker compose down -v` apaga também os dados do MySQL e as imagens enviadas.
 
 A aplicação estará disponível em:
 

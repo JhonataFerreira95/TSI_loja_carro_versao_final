@@ -14,8 +14,6 @@ import org.springframework.stereotype.Component;
 public class AdminBootstrapRunner implements ApplicationRunner {
 
     private static final Logger logger = LoggerFactory.getLogger(AdminBootstrapRunner.class);
-    private static final int MIN_PASSWORD_LENGTH = 12;
-
     private final UsuarioService usuarioService;
     private final String email;
     private final String password;
@@ -31,10 +29,6 @@ public class AdminBootstrapRunner implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
-        if (password == null || password.length() < MIN_PASSWORD_LENGTH) {
-            throw new IllegalStateException("ADMIN_PASSWORD must contain at least 12 characters.");
-        }
-
         if (usuarioService.bootstrapAdminIfAbsent(email, password)) {
             logger.info("Bootstrap administrator account created.");
         } else {

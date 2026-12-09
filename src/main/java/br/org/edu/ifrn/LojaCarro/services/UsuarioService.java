@@ -21,6 +21,7 @@ import java.util.Optional;
 public class UsuarioService {
 
     private static final String ENTIDADE = "Usuario";
+    private static final int MIN_ADMIN_PASSWORD_LENGTH = 12;
 
     @Autowired
     private UsuarioRepository usuarioRepository;
@@ -79,7 +80,9 @@ public class UsuarioService {
 
         validarNome("Administrador");
         validarEmail(email, null);
-        validarSenha(senha);
+        if (senha == null || senha.length() < MIN_ADMIN_PASSWORD_LENGTH) {
+            throw new IllegalStateException("ADMIN_PASSWORD must contain at least 12 characters.");
+        }
 
         Usuario admin = new Usuario("Administrador", email, criptografarSenha(senha));
         admin.setDataCadastro(LocalDateTime.now());
