@@ -77,33 +77,40 @@ Pré-requisitos:
 - Docker Desktop
 - Docker Compose
 
-Na raiz do projeto, defina uma senha forte para o administrador inicial antes de subir o Compose.
+Na raiz do projeto, defina uma senha forte para o administrador inicial antes da primeira subida do Compose.
+
 No PowerShell:
 
 ```powershell
 $env:ADMIN_PASSWORD = Read-Host "Senha forte para adm@gmail.com (mínimo 12 caracteres)"
-docker compose up --build
+docker compose up --build -d
 ```
 
 No Git Bash:
 
 ```bash
 read -rsp "Senha forte para adm@gmail.com (mínimo 12 caracteres): " ADMIN_PASSWORD
-printf '\n'
+echo
 export ADMIN_PASSWORD
-docker compose up --build
+docker compose up --build -d
 ```
 
-O Compose cria `adm@gmail.com` com papel `ADMIN` na primeira inicialização, usando o valor informado em `ADMIN_PASSWORD`. A senha deve ter pelo menos 12 caracteres. O valor é obrigatório para o bootstrap e não possui padrão no repositório.
+O Compose cria `adm@gmail.com` com papel `ADMIN` na primeira inicialização, usando o valor informado em `ADMIN_PASSWORD`. A senha deve ter pelo menos 12 caracteres.
 
-Se `adm@gmail.com` já existir no banco, o bootstrap não altera a conta nem redefine a senha. Para uma instalação nova ou após remover o volume `mysql_data`, use `ADMIN_PASSWORD` para definir a senha da conta criada.
+Se `adm@gmail.com` já existir no banco, o bootstrap ignora `ADMIN_PASSWORD` e não altera a conta nem redefine a senha. Nesse caso, o valor da senha pode ser omitido em novas inicializações.
+
+Para subir o Compose quando o banco já existir, no PowerShell ou no Git Bash:
+
+```bash
+docker compose up --build -d
+```
 
 Para remover os dados locais e recriar o banco e o usuário administrador:
 
 ```powershell
 $env:ADMIN_PASSWORD = Read-Host "Nova senha do administrador (mínimo 12 caracteres)"
 docker compose down -v
-docker compose up --build
+docker compose up --build -d
 ```
 
 O comando `docker compose down -v` apaga também os dados do MySQL e as imagens enviadas.
@@ -253,7 +260,7 @@ Os testes usam H2 em memória e não alteram o banco MySQL. A configuração est
 | `RABBITMQ_AUDIT_LOGS_ENABLED` | Ativa publicação da auditoria | `true` |
 | `ADMIN_BOOTSTRAP_ENABLED` | Ativa a criação inicial do administrador no Compose | `true` |
 | `ADMIN_EMAIL` | E-mail do administrador inicial | `adm@gmail.com` |
-| `ADMIN_PASSWORD` | Senha forte do administrador inicial (mín. 12 caracteres) | Obrigatória no Compose |
+| `ADMIN_PASSWORD` | Senha forte do administrador inicial (mín. 12 caracteres) | Obrigatória somente na criação da conta |
 
 Exemplo PowerShell:
 
